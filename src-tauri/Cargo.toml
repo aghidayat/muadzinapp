@@ -1,12 +1,20 @@
 [package]
 name = "app"
-version = "0.1.0"
+version = "0.1.2"
 description = "Azan scheduler desktop app"
 edition = "2024"
 
 [lib]
 name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+# Ukuran binary: strip simbol + LTO penuh + panic abort (target APK/AAB <10 MB).
+[profile.release]
+strip = true
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+opt-level = "s"
 
 [build-dependencies]
 tauri-build = { version = "2.7.6", features = [] }

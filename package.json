@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "tauri": "tauri",
-    "build:android:arm64": "bash scripts/build-android-arm64.sh",
+    "build:android": "bash scripts/build-android.sh",
+    "build:aab-universal": "sh scripts/build-android-aab-universal.sh",
+    "release-notes": "sh scripts/generate-release-notes.sh",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

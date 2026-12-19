@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Build APK + AAB Android arm64 (aarch64) saja, di-zipalign, ditandatangani.
-# Hasil: Azan-android-arm64.apk + Azan-android-arm64.aab di root project.
+# Build APK + AAB arm64-v8a saja, di-zipalign, ditandatangani.
+# Binary di-strip via profil release Cargo.toml agar ukuran <10 MB.
+# Hasil: Azan-android-arm64.apk + Azan-android-arm64.aab di root project,
+# plus release-notes/v<VERSI>.md/.txt dari commit sejak tag terakhir.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -45,6 +47,8 @@ rm -f "$UNSIGNED.aligned.apk"
 
 UNSIGNED_AAB="src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab"
 test -f "$UNSIGNED_AAB"
+# Buang proguard.map (±1 MB) dari bundle sebelum signing; tidak diperlukan Play.
+zip -q -d "$UNSIGNED_AAB" 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 2>/dev/null || true
 AAB_OUT="${AAB_OUT:-$PWD/Azan-android-arm64.aab}"
 if "$BUILD_TOOLS/apksigner" sign \
   --ks azan-release.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
@@ -57,11 +61,14 @@ else
   jarsigner -verify "$AAB_OUT" >/dev/null
 fi
 
+# Release notes dari commit sejak tag terakhir (skill `commit`).
+sh scripts/generate-release-notes.sh
+
 echo
 echo "APK arm64 siap install:"
 echo "$OUT"
 ls -lh "$OUT"
 echo
-echo "AAB arm64 siap upload Play Store:"
+echo "AAB arm64 siap upload/testing Play Store:"
 echo "$AAB_OUT"
 ls -lh "$AAB_OUT"

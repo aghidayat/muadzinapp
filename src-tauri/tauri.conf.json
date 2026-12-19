@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Muadzin App",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "identifier": "com.muadzinapp",
   "build": {
     "frontendDist": "../ui",
@@ -22,7 +22,9 @@
       "csp": null,
       "assetProtocol": {
         "enable": true,
-        "scope": ["$APPDATA/**"]
+        "scope": [
+          "$APPDATA/**"
+        ]
       }
     },
     "withGlobalTauri": true
@@ -38,7 +40,8 @@
       "icons/icon.ico"
     ],
     "android": {
-      "debugApplicationIdSuffix": ".debug"
+      "debugApplicationIdSuffix": ".debug",
+      "versionCode": 1003
     }
   }
 }
