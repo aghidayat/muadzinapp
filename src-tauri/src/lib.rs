@@ -140,17 +140,20 @@ fn schedule_for(day_offset: i64) -> Schedule {
 // fallback umum.mp3.
 const AUDIO_EXTS: [&str; 7] = ["mp3", "m4a", "wav", "aiff", "aif", "aac", "caf"];
 
-/// Suara bawaan (nama muadzin ditampilkan UI): 3 umum + 2 subuh.
-/// Disalin ke sounds/ saat startup bila belum ada, supaya selalu muncul
-/// di daftar pilihan. ponytail: file bawaan yang dihapus pengguna akan
-/// muncul lagi di startup berikutnya — disengaja, pilihan default tetap ada.
-const DEFAULT_SOUNDS: [(&str, &[u8]); 5] = [
-    ("umum.mp3", include_bytes!("../../ui/umum.mp3")),
-    ("umum2.mp3", include_bytes!("../../ui/umum2.mp3")),
-    ("umum3.mp3", include_bytes!("../../ui/umum3.mp3")),
-    ("subuh.mp3", include_bytes!("../../ui/subuh.mp3")),
-    ("subuh2.mp3", include_bytes!("../../ui/subuh2.mp3")),
+/// Suara bawaan (nama muadzin ditampilkan UI): hanya 2 default — umum + subuh.
+/// File lean mono 48 kbps di assets/default-sounds/ (asli full-quality tetap di
+/// root project). Varian lain tidak dibundel; pengguna bisa upload manual lewat
+/// Pengaturan. Disalin ke sounds/ saat startup bila belum ada. ponytail: file
+/// bawaan yang dihapus pengguna akan muncul lagi di startup berikutnya — disengaja.
+/// Di Android salinan ini TIDAK ditanam ke binary (hemat ±3 MB): MainActivity.kt
+/// mengekstrak res/raw ke sounds/ sebagai gantinya.
+#[cfg(not(target_os = "android"))]
+const DEFAULT_SOUNDS: [(&str, &[u8]); 2] = [
+    ("umum.mp3", include_bytes!("../../assets/default-sounds/umum.mp3")),
+    ("subuh.mp3", include_bytes!("../../assets/default-sounds/subuh.mp3")),
 ];
+#[cfg(target_os = "android")]
+const DEFAULT_SOUNDS: [(&str, &[u8]); 0] = [];
 
 fn seed_default_sounds(dir: &std::path::Path) {
     let sd = sounds_dir(dir);
@@ -168,12 +171,9 @@ fn seed_default_sounds(dir: &std::path::Path) {
 /// SQLite (muadzin.db): konfigurasi aplikasi + master data suara.
 /// AzanService.kt tetap membaca sound.txt/sound_subuh.txt, jadi set_active
 /// menulis mirror txt di samping DB.
-const DEFAULT_CATALOG: [(&str, &str, &str); 5] = [
+const DEFAULT_CATALOG: [(&str, &str, &str); 2] = [
     ("umum.mp3", "Syaikh Marwan Qasas", "umum"),
-    ("umum2.mp3", "Syekh Azzam Dweik", "umum"),
-    ("umum3.mp3", "Syaikh Mishary Rashid Alafasy", "umum"),
     ("subuh.mp3", "Syaikh Mishary Rashid Alafasy", "subuh"),
-    ("subuh2.mp3", "Syaikh Daeng Syawal", "subuh"),
 ];
 
 fn db(dir: &std::path::Path) -> rusqlite::Result<rusqlite::Connection> {
@@ -285,8 +285,8 @@ fn subuh_sound_path(dir: &std::path::Path) -> std::path::PathBuf {
     sound_in(dir, &active_subuh_name(dir)).unwrap_or_else(|| sounds_dir(dir).join("subuh.mp3"))
 }
 
-/// Target suara untuk frontend Android: nama file terbundel ("subuh.mp3"/"umum.mp3")
-/// atau path absolut file kustom di sounds/ (diakses frontend via asset protocol).
+/// Target suara untuk frontend Android: path absolut file di sounds/ (diakses
+/// frontend via asset protocol). Default = file hasil seed 2 suara bawaan.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 fn azan_payload(dir: &std::path::Path, is_subuh: bool) -> String {
     let custom = if is_subuh {
@@ -294,11 +294,8 @@ fn azan_payload(dir: &std::path::Path, is_subuh: bool) -> String {
     } else {
         sound_in(dir, &active_name(dir))
     };
-    match custom {
-        Some(p) => p.to_string_lossy().into_owned(),
-        None if is_subuh => "subuh.mp3".to_string(),
-        None => "umum.mp3".to_string(),
-    }
+    let p = custom.unwrap_or_else(|| sounds_dir(dir).join(if is_subuh { "subuh.mp3" } else { "umum.mp3" }));
+    p.to_string_lossy().into_owned()
 }
 
 /// Putar suara azan. Desktop: afplay. Android: event "azan:play" ke WebView (<audio>).
