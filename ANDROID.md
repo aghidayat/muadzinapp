@@ -1,6 +1,7 @@
 # Azan for Android (Tauri)
 
-APK release (arm64): `Azan-android-arm64.apk` — package `com.adi.azan`, ~22 MB.
+APK release (arm64): `Azan-android-arm64.apk` — package `com.muadzinapp`, ~9,7 MiB.
+AAB release (arm64): `Azan-android-arm64.aab` — ~6,2 MiB, untuk upload/testing Play Store.
 Install: kirim file ke HP lalu tap, atau `adb install Azan-android-arm64.apk`.
 Setelah install, **buka aplikasi sekali**: izinkan notifikasi bila
 diminta, dan service standby "Azan aktif" akan tampil di notification shade.
@@ -12,7 +13,7 @@ bukan WebView:
 
 1. Rust menulis `jadwal30.json` (jadwal 60 hari) di `dataDir` aplikasi setiap
    aplikasi dibuka / ganti hari.
-2. `AzanScheduler.kt` (di `app/src/main/java/com/adi/azan/`) membaca file itu
+2. `AzanScheduler.kt` (di `app/src/main/java/com/muadzinapp/`) membaca file itu
    dan menjadwalkan **AlarmManager exact** 7 hari ke depan (digulung terus
    setiap alarm berbunyi; `BootReceiver` menjadwalkan ulang setelah reboot).
 3. Saat waktu salat tiba, `AzanReceiver` menjalankan `AzanService`
@@ -58,33 +59,58 @@ saat aplikasi terbuka.
 Di `src-tauri/gen/android/` ada kode buatan sendiri yang tidak digenerate
 Tauri dan akan hilang bila `tauri android init` dijalankan ulang:
 
-- `app/src/main/java/com/adi/azan/AzanScheduler.kt` — AlarmManager + baca jadwal
-- `app/src/main/java/com/adi/azan/AzanReceiver.kt` — receiver alarm/boot + fallback notifikasi bersuara
-- `app/src/main/java/com/adi/azan/AzanService.kt` — foreground service standby + pemutar azan
-- `app/src/main/java/com/adi/azan/MainActivity.kt` — mulai scheduler + service standby + minta izin notifikasi
+- `app/src/main/java/com/muadzinapp/AzanScheduler.kt` — AlarmManager + baca jadwal
+- `app/src/main/java/com/muadzinapp/AzanReceiver.kt` — receiver alarm/boot + fallback notifikasi bersuara
+- `app/src/main/java/com/muadzinapp/AzanService.kt` — foreground service standby + pemutar azan
+- `app/src/main/java/com/muadzinapp/MainActivity.kt` — mulai scheduler + service standby + minta izin notifikasi + ekstrak 2 suara default dari `res/raw/` ke `sounds/`
 - `app/src/main/AndroidManifest.xml` — permission, service, receiver
 - `app/src/main/res/raw/subuh.mp3`, `umum.mp3` — sumber MediaPlayer native
 
 ## Build ulang
 
-Butuh JDK 17, Android SDK + NDK, target Rust `aarch64-linux-android`:
+```bash
+npm run build:android
+```
+
+AAB universal semua ABI + auto-bump versi untuk rilis Play Store:
 
 ```bash
-cd ~/Downloads/sites/azan
-export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home
-export ANDROID_HOME=$HOME/Library/Android/sdk
-export NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006
-
-# APK debug (langsung bisa di-install, ~260 MB):
-npx tauri android build --debug --target aarch64 --apk --ci
-
-# APK release (~22 MB), lalu tanda tangani:
-npx tauri android build --target aarch64 --apk --ci
-$ANDROID_HOME/build-tools/35.0.0/apksigner sign \
-  --ks azan-release.keystore --ks-pass pass:azan1234 --key-pass pass:azan1234 \
-  --out Azan-android-arm64.apk \
-  src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+./scripts/build-android-aab-universal.sh          # versionCode +1 saja
+./scripts/build-android-aab-universal.sh patch    # version + patch, versionCode +1
+./scripts/build-android-aab-universal.sh minor    # version + minor (patch reset)
+./scripts/build-android-aab-universal.sh major    # version + major (minor/patch reset)
+# atau: npm run build:aab-universal
 ```
+
+Script menaikkan `versionCode` tiap jalan dan `version` sesuai argumen secara
+serentak di `tauri.conf.json` (+ `bundle.android.versionCode`), `Cargo.toml`,
+dan `tauri.properties`, lalu build `--aab` semua target, buang `proguard.map`,
+dan sign. Hasil: `Azan-android-universal.aab` di root project. Bump terjadi
+sebelum build — nomor yang terpakai karena build gagal aman (lompat boleh,
+duplikat tidak).
+
+Kedua script build otomatis menjalankan `scripts/generate-release-notes.sh`
+(juga bisa manual: `npm run release-notes`) yang menulis deskripsi release
+`release-notes/v<VERSI>.md` + `.txt` (feat/fix saja, untuk "What's new" Play
+Console) dari subject commit sejak tag terakhir, digroup per type
+Conventional Commits. Format commit diatur skill `commit`
+(`.opencode/skills/commit/SKILL.md`): commit perubahan demi perubahan dengan
+`<type>(<scope>): <subject>` agar bullet release notes bersih; perubahan yang
+belum di-commit dicantumkan sebagai fallback. Beri `git tag v<VERSI>` setelah
+rilis agar generate berikutnya mulai dari titik itu.
+
+Script `scripts/build-android.sh` mengatur semua env (JDK 17 dipaksa —
+`JAVA_HOME` shell bisa terisi Java 11 dari jenv), lalu menjalankan
+`tauri android build --target aarch64 --apk --aab --ci`, zipalign + sign APK,
+buang `proguard.map` dari AAB, dan sign AAB. Hasil di root project:
+`Azan-android-arm64.apk` (~9,7 MiB) dan `Azan-android-arm64.aab` (~6,2 MiB).
+
+Ukuran kecil didapat dari: profil release Cargo (`strip`, LTO fat,
+`opt-level = "s"`, panic abort), hanya 2 suara default lean mono 48 kbps
+(`assets/default-sounds/` untuk desktop; di Android binary tidak menanam mp3 —
+`MainActivity` mengekstrak `res/raw/` ke `sounds/`), varian suara lain tidak
+dibundel (disimpan di `assets/extra-sounds/`; pengguna upload manual lewat
+Pengaturan), dan background JPG dikompres 1080px.
 
 `package.json` wajib punya script `"tauri": "tauri"` — plugin Gradle
 memanggilnya (`npm run tauri ...`) saat build Rust.

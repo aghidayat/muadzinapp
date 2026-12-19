@@ -127,7 +127,7 @@ FITUR UTAMA
   (alarm native, tahan OEM membunuh background)
 • Suara azan berbeda untuk Subuh dan waktu umum
 • Upload suara azan sendiri (mp3/m4a/wav/aac) dan pilih muadzin favorit
-• Latar belakang Masjid Nabawi, Masjidil Haram, dan Al-Aqsha yang berganti
+• Latar belakang Masjid Nabawi (kubah hijau) dan Masjidil Haram yang berganti
   otomatis, palet warna mengikuti latar
 • Tema gelap, terang, dan ikut sistem
 • Kalender jadwal 30 hari ke depan
