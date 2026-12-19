@@ -7,7 +7,7 @@
 <style>
   :root{
     color-scheme:dark;
-    /* Palet default: diekstrak dari background (senja Madinah). Bisa dioverride via Settings. */
+    /* Palet default: diekstrak dari background (senja Nabawi). Bisa dioverride via Settings. */
     --ink:#f2f0e9; --muted:#b9b3a4; --gold:#e8b64c; --accent:rgba(232,182,76,.85);
     --chip-bg:rgba(10,14,18,.55); --chip-line:rgba(255,255,255,.14);
     --panel:rgba(8,12,16,.62); --now-bg:rgba(60,46,16,.5);
@@ -28,8 +28,6 @@
   /* ---- Palet aksen per background (Settings > Palet; "auto" ikut slide) ---- */
   :root[data-palette="makkah"]{--gold:#f0a35a;--accent:rgba(240,163,90,.85)}
   :root[data-theme="light"][data-palette="makkah"]{--gold:#8f5a12;--accent:rgba(143,90,18,.9)}
-  :root[data-palette="aqsha"]{--gold:#5ec8b8;--accent:rgba(94,200,184,.85)}
-  :root[data-theme="light"][data-palette="aqsha"]{--gold:#0e7a6c;--accent:rgba(14,122,108,.9)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   button,select,a{-webkit-tap-highlight-color:transparent}
   button:focus,select:focus{outline:none}
@@ -45,48 +43,61 @@
   .scrim{position:fixed;inset:0;z-index:-1;background:
     linear-gradient(180deg,var(--scrim-top) 0%,var(--scrim-mid) 40%,var(--scrim-bot) 100%)}
   .card{position:relative;min-height:100vh;display:flex;flex-direction:column;
-    padding:max(18px,env(safe-area-inset-top)) 26px max(14px,env(safe-area-inset-bottom))}
+    /* padding bawah = tinggi nav fixed (48px) + offset bawahnya + gap 14px, agar konten tidak tertutup nav */
+    padding:max(18px,env(safe-area-inset-top)) 26px calc(62px + max(14px,env(safe-area-inset-bottom)))}
 
-  header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .dates{background:var(--chip-bg);border:1px solid var(--chip-line);border-radius:12px;
-    padding:8px 14px 9px;backdrop-filter:blur(6px)}
+  .hero{padding:8px 12px;text-align:center}
+  .dates{margin-bottom:14px}
   .hijri{font-size:20px;font-weight:700;line-height:1.25;color:var(--gold);text-shadow:var(--date-shadow);white-space:nowrap}
   .masehi{font-size:15px;color:var(--muted);margin-top:3px}
-  .topright{display:flex;align-items:center;gap:14px}
-  nav{display:flex;gap:6px}
-  .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid transparent;
+  nav{position:fixed;left:26px;right:26px;bottom:max(14px,env(safe-area-inset-bottom));z-index:10;
+    display:flex;gap:8px}
+  .iconbtn{flex:1;height:48px;border-radius:12px;border:1px solid transparent;
     background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
   @media (hover:hover){.iconbtn:hover{color:var(--ink);background:rgba(128,128,128,.18)}}
-  .iconbtn:active{background:rgba(128,128,128,.28)}
   .iconbtn.active{color:var(--gold);border-color:var(--chip-line);background:var(--chip-bg)}
   .iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round}
-  /* Feedback sentuh ala Android (ripple) untuk semua tombol; hover dibatasi ke
-     perangkat dengan pointer agar tidak membekas di layar sentuh. */
-  button{position:relative;overflow:hidden}
-  .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.2;pointer-events:none;
-    transform:scale(0);animation:ripple .45s ease-out forwards;z-index:2}
-  @keyframes ripple{to{transform:scale(1);opacity:0}}
 
   .view{flex:1;display:flex;flex-direction:column;min-height:0}
   .view[hidden]{display:none}
 
   /* ---- Home ---- */
-  #view-home .clockwrap{flex:1;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;text-align:center;min-height:0}
+  #view-home .clockwrap{flex:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-start;text-align:center;min-height:0;padding:10px 0 14px}
   .big{font-size:clamp(64px,13vw,118px);font-weight:500;letter-spacing:-2px;line-height:1;
     font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.25)}
   .big .sec{color:var(--gold);font-size:.55em;font-weight:400}
-  .nextline{margin-top:14px;font-size:clamp(19px,3vw,26px);font-weight:500;color:var(--ink);
-    padding-bottom:10px;position:relative}
-  .nextline b{color:var(--gold);font-weight:600}
-  .nextline::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:0;
-    width:72px;height:3px;border-radius:2px;background:var(--gold)}
-  .cd{margin-top:8px;font-size:15px;color:var(--muted)}
-  .cityline{font-size:15px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
-    color:var(--gold);margin-bottom:6px}
+  .cityline{font-size:clamp(26px,6vw,30px);font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--gold);margin-bottom:8px}
+  .cityline .menuju{font-size:.5em;font-weight:400;letter-spacing:1px;text-transform:none}
 
-  .times{width:100%;max-width:440px;margin:0 auto;background:var(--panel);
+  /* ---- Kiblat ---- */
+  #view-qibla{align-items:center;justify-content:center;text-align:center}
+  .qb-panel{background:var(--panel);border:1px solid var(--chip-line);border-radius:20px;
+    backdrop-filter:blur(6px);padding:28px 24px 24px;display:flex;flex-direction:column;
+    align-items:center;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+  .qb-title{font-size:22px;font-weight:700;color:var(--ink);margin-bottom:24px}
+  .dialwrap{position:relative;width:270px;height:270px}
+  .dial{position:absolute;inset:0;border-radius:50%;background:var(--chip-bg);
+    border:1px solid var(--chip-line);backdrop-filter:blur(6px)}
+  .dial::before{content:'';position:absolute;inset:38px;border-radius:50%;
+    border:1px dashed var(--chip-line)}
+  .cardinal{position:absolute;font-size:15px;font-weight:700;color:var(--muted)}
+  .cardinal.n{top:12px;left:50%;transform:translateX(-50%);color:var(--gold)}
+  .cardinal.s{bottom:12px;left:50%;transform:translateX(-50%)}
+  .cardinal.e{right:14px;top:50%;transform:translateY(-50%)}
+  .cardinal.w{left:14px;top:50%;transform:translateY(-50%)}
+  .kaaba{position:absolute;inset:0;pointer-events:none}
+  .kaaba svg{position:absolute;top:30px;left:50%;transform:translateX(-50%);
+    width:30px;height:30px}
+  .forward{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;
+    border-left:10px solid transparent;border-right:10px solid transparent;
+    border-top:14px solid var(--gold);z-index:2}
+  .qb-info{font-size:19px;font-weight:600;color:var(--ink);margin-top:26px}
+  .qb-note{font-size:13px;color:var(--muted);margin-top:8px;max-width:300px;min-height:17px}
+
+  .times{width:100%;max-width:440px;margin:auto auto 0;background:var(--panel);
     border:1px solid var(--chip-line);border-radius:16px;backdrop-filter:blur(6px);
     padding:6px 0;overflow:hidden}
   .times .prow{display:flex;align-items:center;gap:14px;padding:11px 18px;color:var(--muted)}
@@ -99,10 +110,6 @@
   .times .prow.now{background:var(--now-bg);color:var(--gold)}
   .times .prow.now .pname,.times .prow.now .ptime{color:var(--gold)}
   .times .prow.now .bell{opacity:1}
-
-  .ribbon{text-align:center;padding:10px 8px 2px}
-  .ribbon .ar{color:var(--accent);font-size:17px}
-  .ribbon .trans{font-size:13.5px;color:var(--muted);margin-top:4px}
 
   /* ---- Kalender ---- */
   #view-calendar{overflow:auto;padding-top:16px}
@@ -140,6 +147,7 @@
   .stoprow{margin-top:18px}
   .stoprow button{width:100%;padding:10px 26px}
   .status{font-size:13px;margin-top:12px;min-height:17px;color:#5aa877}
+  .version{text-align:center;font-size:12px;color:var(--muted);padding:16px 0 4px}
 
   @media (max-width:520px){
     .card{padding-left:14px;padding-right:14px}
@@ -156,42 +164,43 @@
   <div class="bg" id="bg2"></div>
   <div class="scrim"></div>
   <div class="card">
-    <header>
-      <div class="dates">
-        <div class="hijri" id="hijri">…</div>
-        <div class="masehi" id="masehi">…</div>
-      </div>
-      <div class="topright">
-        <nav>
-          <button class="iconbtn active" data-view="home" title="Home" aria-label="Home">
-            <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
-          </button>
-          <button class="iconbtn" data-view="calendar" title="Kalender" aria-label="Kalender">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
-          </button>
-          <button class="iconbtn" data-view="settings" title="Pengaturan" aria-label="Pengaturan">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
-          </button>
-        </nav>
-      </div>
-    </header>
 
     <main id="view-home" class="view">
       <div class="clockwrap">
-        <div class="cityline" id="cityline"></div>
-        <div class="big" id="clock">--:--<span class="sec">:--</span></div>
-        <div class="nextline" id="nextline">…</div>
-        <div class="cd" id="countdown"></div>
+        <div class="hero">
+          <div class="dates">
+            <div class="hijri" id="hijri">…</div>
+            <div class="masehi" id="masehi">…</div>
+          </div>
+          <div class="cityline" id="cityline"></div>
+          <div class="big" id="clock">--:--<span class="sec">:--</span></div>
+        </div>
       </div>
       <div class="times" id="times"></div>
-      <div class="ribbon">
-        <div class="ar">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّد &#xFDFA; &nbsp;Allahumma salli wa sallim 'ala nabiyyina Muhammad</div>
-        <div class="trans">“Agama adalah nasihat.” (HR. Muslim)</div>
-      </div>
     </main>
 
     <section id="view-calendar" class="view" hidden>
       <table><thead><tr id="mHead"></tr></thead><tbody id="mBody"></tbody></table>
+    </section>
+
+    <section id="view-qibla" class="view" hidden>
+      <div class="qb-panel">
+      <div class="qb-title">Arah Kiblat</div>
+      <div class="dialwrap">
+        <div class="dial" id="dial">
+          <span class="cardinal n">N</span>
+          <span class="cardinal e">E</span>
+          <span class="cardinal s">S</span>
+          <span class="cardinal w">W</span>
+          <div class="kaaba" id="kaabaMark">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="1.5" fill="#151515" stroke="none"/><rect x="3" y="9" width="18" height="2.6" fill="#d8a84a"/></svg>
+          </div>
+        </div>
+        <div class="forward"></div>
+      </div>
+      <div class="qb-info" id="qiblaInfo">…</div>
+      <div class="qb-note" id="qiblaNote"></div>
+      </div>
     </section>
 
     <section id="view-settings" class="view" hidden>
@@ -209,9 +218,8 @@
           <label for="palette">Palet warna</label>
           <select id="palette">
             <option value="auto">Ikut background</option>
-            <option value="madinah">Madinah</option>
+            <option value="nabawi">Nabawi</option>
             <option value="makkah">Makkah</option>
-            <option value="aqsha">Aqsha</option>
           </select>
         </div>
       </div>
@@ -240,7 +248,23 @@
         </div>
         <div class="status" id="status"></div>
       </div>
+      <div class="version" id="appVersion"></div>
     </section>
+
+    <nav>
+      <button class="iconbtn active" data-view="home" title="Home" aria-label="Home">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+      </button>
+      <button class="iconbtn" data-view="calendar" title="Kalender" aria-label="Kalender">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      </button>
+      <button class="iconbtn" data-view="qibla" title="Kiblat" aria-label="Kiblat">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.2 13.2 8.2 15.8 10.8 10.8Z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="iconbtn" data-view="settings" title="Pengaturan" aria-label="Pengaturan">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+      </button>
+    </nav>
   </div>
   <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
   <audio id="player" preload="auto"></audio>
@@ -260,21 +284,6 @@ let nextName = '';
 let fileInputFor = false; // upload berikutnya untuk azan subuh
 
 const status = (msg) => $('status').textContent = msg;
-
-// Ripple ala Android: WebView tidak memberi feedback sentuh bawaan pada tombol.
-document.addEventListener('pointerdown', (e) => {
-  const btn = e.target.closest && e.target.closest('button');
-  if (!btn) return;
-  const r = btn.getBoundingClientRect();
-  const d = Math.max(r.width, r.height) * 2;
-  const s = document.createElement('span');
-  s.className = 'ripple';
-  s.style.width = s.style.height = d + 'px';
-  s.style.left = (e.clientX - r.left - d / 2) + 'px';
-  s.style.top = (e.clientY - r.top - d / 2) + 'px';
-  btn.appendChild(s);
-  setTimeout(() => s.remove(), 500);
-});
 
 // Di Android suara diputar WebView lewat elemen <audio> (backend mengirim event
 // "azan:play"); di desktop backend memutar sendiri via afplay.
@@ -300,12 +309,15 @@ if (window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.listen)
 }
 
 // ---- Slideshow background + palet per gambar ----
-// Palet default mengikuti foto yang tampil (madinah/makkah/aqsha);
-// Settings > Palet bisa mengunci palet tertentu.
+// Hanya 2 background: Nabawi dan Makkah. Foto Nabawi (kubah hijau) lisensi
+// Free Pexels: https://www.pexels.com/photo/prophet-s-mosque-in-madinah-with-green-dome-38498727
+// Foto Makkah malam lisensi Free Pexels:
+// https://www.pexels.com/photo/31339194/
+// Palet default mengikuti foto yang tampil; Settings > Palet bisa mengunci.
 const SLIDES = [
-  { img: 'bg-madinah.jpg', palette: 'madinah' },
-  { img: 'bg-makkah.jpg',  palette: 'makkah'  },
-  { img: 'bg-aqsha.jpg',   palette: 'aqsha'   },
+  // pos: kubah hijau Nabawi di kanan foto dibuat jatuh di tengah layar portrait.
+  { img: 'bg-nabawi.jpg', palette: 'nabawi', pos: '85% 50%' },
+  { img: 'bg-makkah.jpg', palette: 'makkah' },
 ];
 const SLIDE_MS = 12000;
 
@@ -327,6 +339,7 @@ function showSlide(i) {
   if (cur === el) return;
   if (cur) cur.classList.remove('show');
   el.style.backgroundImage = `url('${SLIDES[idx].img}')`;
+  el.style.backgroundPosition = SLIDES[idx].pos || '50% 50%';
   el.classList.add('show');
   applyPalette(SLIDES[idx]);
 }
@@ -378,11 +391,6 @@ function renderDates() {
   }
 }
 
-function renderClock() {
-  const s = wibSeconds();
-  $('clock').innerHTML = `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}<span class="sec">:${pad(s%60)}</span>`;
-}
-
 const PRAYER_ICONS = {
   Subuh: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
   Terbit: '<svg viewBox="0 0 24 24"><path d="M12 3v3M4.9 6.9l1.4 1.4M19.1 6.9l-1.4 1.4"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M2 20h20M12 11V8M9.8 10.2 12 8l2.2 2.2"/></svg>',
@@ -418,9 +426,9 @@ function renderNext() {
   }
   nextName = next.name;
   const h = Math.floor(left/3600), m = Math.floor(left%3600/60), s = left%60;
-  $('nextline').innerHTML = `Menuju <b>${next.name}</b> ${h}j ${m}m ${s}d`;
-  $('countdown').textContent = `${next.name} pukul ${next.display.replace('.', ':')}`;
-  $('cityline').textContent = today.city;
+  // Angka besar = countdown ke azan berikutnya (detik kecil emas).
+  $('clock').innerHTML = `${pad(h)}:${pad(m)}<span class="sec">:${pad(s)}</span>`;
+  $('cityline').innerHTML = `<span class="menuju">Menuju</span> ${next.name}`;
   renderTimes();
 }
 
@@ -434,13 +442,68 @@ function renderMonth() {
   }).join('');
 }
 
+// ---- Kiblat ----
+// Bearing great-circle dari lokasi aplikasi (get_location) ke Kaaba.
+// Dial berotasi mengikuti arah hadap HP (deviceorientation) bila sensor ada;
+// tanpa sensor dial diam dan penanda Kaaba terbaca dari utara.
+const KAABA = { lat: 21.4225, lng: 39.8262 };
+let qiblaBearing = null;
+let qiblaListening = false;
+let qiblaGotSensor = false;
+
+function qiblaDeg(lat, lng) {
+  const rad = Math.PI / 180;
+  const p1 = lat * rad, p2 = KAABA.lat * rad, dl = (KAABA.lng - lng) * rad;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (Math.atan2(y, x) / rad + 360) % 360;
+}
+
+function onOrient(e) {
+  const heading = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading
+    : typeof e.alpha === 'number' ? e.alpha : null;
+  if (heading === null || Number.isNaN(heading)) return;
+  qiblaGotSensor = true;
+  $('dial').style.transform = `rotate(${-heading}deg)`;
+  $('qiblaNote').textContent = '';
+}
+
+function startQibla() {
+  if (qiblaBearing === null && invoke) {
+    invoke('get_location').then(loc => {
+      const [city, lat, lng] = loc;
+      qiblaBearing = Math.round(qiblaDeg(lat, lng));
+      $('kaabaMark').style.transform = `rotate(${qiblaBearing}deg)`;
+      $('qiblaInfo').textContent = `Kiblat dari ${city}: ${qiblaBearing}°`;
+    }).catch(() => { $('qiblaInfo').textContent = 'Lokasi tidak tersedia'; });
+  }
+  if (!qiblaListening) {
+    window.addEventListener('deviceorientation', onOrient);
+    qiblaListening = true;
+    qiblaGotSensor = false;
+    setTimeout(() => {
+      if (qiblaListening && !qiblaGotSensor) {
+        $('qiblaNote').textContent = 'Sensor kompas tidak tersedia — dial menunjukkan arah dari utara.';
+      }
+    }, 1500);
+  }
+}
+
+function stopQibla() {
+  if (qiblaListening) {
+    window.removeEventListener('deviceorientation', onOrient);
+    qiblaListening = false;
+  }
+}
+
 function switchView(view) {
   document.querySelectorAll('.iconbtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-  for (const id of ['home', 'calendar', 'settings']) $(`view-${id}`).hidden = id !== view;
+  for (const id of ['home', 'calendar', 'qibla', 'settings']) $(`view-${id}`).hidden = id !== view;
   if (view === 'calendar') {
     if (range) renderMonth();
     else invoke('get_range', { days: 30 }).then(r => { range = r; renderMonth(); });
   }
+  if (view === 'qibla') startQibla(); else stopQibla();
 }
 
 async function loadToday() {
@@ -460,7 +523,6 @@ function tick() {
     return;
   }
   renderDates();
-  renderClock();
   renderNext();
 }
 
@@ -534,12 +596,16 @@ if (invoke) {
   invoke('get_config').then(cfg => {
     if (!cfg) return;
     if (cfg.theme) { themeMode = cfg.theme; $('theme').value = cfg.theme; applyTheme(themeMode); }
-    if (cfg.palette) { paletteMode = cfg.palette; $('palette').value = cfg.palette; applyPalette(SLIDES[slideIdx]); }
+    if (cfg.palette) { paletteMode = cfg.palette === 'madinah' ? 'nabawi' : cfg.palette === 'aqsha' ? 'auto' : cfg.palette; $('palette').value = paletteMode; applyPalette(SLIDES[slideIdx]); }
   }).catch(() => {});
 
   loadSounds();
   renderDates();
-  renderClock();
+  if (window.__TAURI__ && window.__TAURI__.app && window.__TAURI__.app.getVersion) {
+    window.__TAURI__.app.getVersion()
+      .then(v => { $('appVersion').textContent = 'Azan v' + v; })
+      .catch(() => {});
+  }
   loadToday().then(() => setInterval(tick, 1000))
     .catch(e => status('gagal jadwal: ' + e));
 }
