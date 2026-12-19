@@ -1,0 +1,20 @@
+[package]
+name = "app"
+version = "0.1.0"
+description = "Azan scheduler desktop app"
+edition = "2024"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "2.12.7", features = ["protocol-asset"] }
+hya-engine = "0.6.4"
+base64 = "0.22"
+rusqlite = { version = "0.32", features = ["bundled"] }

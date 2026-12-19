@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Build APK + AAB Android arm64 (aarch64) saja, di-zipalign, ditandatangani.
+# Hasil: Azan-android-arm64.apk + Azan-android-arm64.aab di root project.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Paksa JDK 17: JAVA_HOME shell bisa terisi Java 11 (jenv), Gradle butuh 17+.
+if [ -d /Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home ]; then
+  export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home
+else
+  export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+fi
+export PATH="$JAVA_HOME/bin:$PATH"
+(cd src-tauri/gen/android && ./gradlew --stop >/dev/null 2>&1 || true)
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+if [ -z "${NDK_HOME:-}" ]; then
+  if [ -d "$ANDROID_HOME/ndk/27.1.12297006" ]; then
+    export NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
+  else
+    export NDK_HOME=$(ls -d "$ANDROID_HOME"/ndk/*/ | sort -V | tail -1)
+  fi
+fi
+case ":$PATH:" in *":$HOME/.cargo/bin:"*) ;; *) export PATH="$HOME/.cargo/bin:$PATH" ;; esac
+
+KS_PASS="${AZAN_KEYSTORE_PASS:-azan1234}"
+KEY_PASS="${AZAN_KEY_PASS:-azan1234}"
+OUT="${OUT:-$PWD/Azan-android-arm64.apk}"
+UNSIGNED="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk"
+
+rustup target add aarch64-linux-android
+npx tauri android build --target aarch64 --apk --aab --ci
+
+if [ ! -f "$UNSIGNED" ]; then
+  UNSIGNED="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk"
+fi
+test -f "$UNSIGNED"
+
+BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+"$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$UNSIGNED.aligned.apk"
+"$BUILD_TOOLS/apksigner" sign \
+  --ks azan-release.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
+  --out "$OUT" "$UNSIGNED.aligned.apk"
+rm -f "$UNSIGNED.aligned.apk"
+"$BUILD_TOOLS/apksigner" verify "$OUT"
+
+UNSIGNED_AAB="src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab"
+test -f "$UNSIGNED_AAB"
+AAB_OUT="${AAB_OUT:-$PWD/Azan-android-arm64.aab}"
+if "$BUILD_TOOLS/apksigner" sign \
+  --ks azan-release.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
+  --out "$AAB_OUT" "$UNSIGNED_AAB" 2>/dev/null; then
+  "$BUILD_TOOLS/apksigner" verify "$AAB_OUT"
+else
+  jarsigner -keystore azan-release.keystore -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+    -sigalg SHA256withRSA -digestalg SHA-256 \
+    -signedjar "$AAB_OUT" "$UNSIGNED_AAB" azan >/dev/null
+  jarsigner -verify "$AAB_OUT" >/dev/null
+fi
+
+echo
+echo "APK arm64 siap install:"
+echo "$OUT"
+ls -lh "$OUT"
+echo
+echo "AAB arm64 siap upload Play Store:"
+echo "$AAB_OUT"
+ls -lh "$AAB_OUT"

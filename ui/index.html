@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Jadwal salat</title>
+<style>
+  :root{
+    color-scheme:dark;
+    /* Palet default: diekstrak dari background (senja Madinah). Bisa dioverride via Settings. */
+    --ink:#f2f0e9; --muted:#b9b3a4; --gold:#e8b64c; --accent:rgba(232,182,76,.85);
+    --chip-bg:rgba(10,14,18,.55); --chip-line:rgba(255,255,255,.14);
+    --panel:rgba(8,12,16,.62); --now-bg:rgba(60,46,16,.5);
+    --scrim-top:rgba(5,8,12,.55); --scrim-mid:rgba(5,8,12,.25); --scrim-bot:rgba(5,8,12,.72);
+    --table-head:rgba(12,16,22,.92);
+    --date-shadow:0 1px 10px rgba(0,0,0,.55);
+  }
+  /* ---- Tema terang (Settings > Tema) ---- */
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --ink:#22252b; --muted:#5d6470; --gold:#8a6414; --accent:rgba(138,100,20,.9);
+    --chip-bg:rgba(255,255,255,.66); --chip-line:rgba(0,0,0,.14);
+    --panel:rgba(255,255,255,.72); --now-bg:rgba(240,214,150,.55);
+    --scrim-top:rgba(255,255,255,.5); --scrim-mid:rgba(255,255,255,.22); --scrim-bot:rgba(255,255,255,.6);
+    --table-head:rgba(250,250,250,.95);
+    --date-shadow:none;
+  }
+  /* ---- Palet aksen per background (Settings > Palet; "auto" ikut slide) ---- */
+  :root[data-palette="makkah"]{--gold:#f0a35a;--accent:rgba(240,163,90,.85)}
+  :root[data-theme="light"][data-palette="makkah"]{--gold:#8f5a12;--accent:rgba(143,90,18,.9)}
+  :root[data-palette="aqsha"]{--gold:#5ec8b8;--accent:rgba(94,200,184,.85)}
+  :root[data-theme="light"][data-palette="aqsha"]{--gold:#0e7a6c;--accent:rgba(14,122,108,.9)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  button,select,a{-webkit-tap-highlight-color:transparent}
+  button:focus,select:focus{outline:none}
+  html,body{height:100%}
+  body{margin:0;color:var(--ink);
+    font-family:-apple-system,'Google Sans','Segoe UI',Roboto,sans-serif;
+    background:#0b0e12}
+
+  /* ---- Slideshow background ---- */
+  .bg{position:fixed;inset:0;z-index:-2;background:center/cover no-repeat;
+    opacity:0;transition:opacity 1.2s ease}
+  .bg.show{opacity:1}
+  .scrim{position:fixed;inset:0;z-index:-1;background:
+    linear-gradient(180deg,var(--scrim-top) 0%,var(--scrim-mid) 40%,var(--scrim-bot) 100%)}
+  .card{position:relative;min-height:100vh;display:flex;flex-direction:column;
+    padding:max(18px,env(safe-area-inset-top)) 26px max(14px,env(safe-area-inset-bottom))}
+
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .dates{background:var(--chip-bg);border:1px solid var(--chip-line);border-radius:12px;
+    padding:8px 14px 9px;backdrop-filter:blur(6px)}
+  .hijri{font-size:20px;font-weight:700;line-height:1.25;color:var(--gold);text-shadow:var(--date-shadow);white-space:nowrap}
+  .masehi{font-size:15px;color:var(--muted);margin-top:3px}
+  .topright{display:flex;align-items:center;gap:14px}
+  nav{display:flex;gap:6px}
+  .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid transparent;
+    background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+  @media (hover:hover){.iconbtn:hover{color:var(--ink);background:rgba(128,128,128,.18)}}
+  .iconbtn:active{background:rgba(128,128,128,.28)}
+  .iconbtn.active{color:var(--gold);border-color:var(--chip-line);background:var(--chip-bg)}
+  .iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  /* Feedback sentuh ala Android (ripple) untuk semua tombol; hover dibatasi ke
+     perangkat dengan pointer agar tidak membekas di layar sentuh. */
+  button{position:relative;overflow:hidden}
+  .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.2;pointer-events:none;
+    transform:scale(0);animation:ripple .45s ease-out forwards;z-index:2}
+  @keyframes ripple{to{transform:scale(1);opacity:0}}
+
+  .view{flex:1;display:flex;flex-direction:column;min-height:0}
+  .view[hidden]{display:none}
+
+  /* ---- Home ---- */
+  #view-home .clockwrap{flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;min-height:0}
+  .big{font-size:clamp(64px,13vw,118px);font-weight:500;letter-spacing:-2px;line-height:1;
+    font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+  .big .sec{color:var(--gold);font-size:.55em;font-weight:400}
+  .nextline{margin-top:14px;font-size:clamp(19px,3vw,26px);font-weight:500;color:var(--ink);
+    padding-bottom:10px;position:relative}
+  .nextline b{color:var(--gold);font-weight:600}
+  .nextline::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:0;
+    width:72px;height:3px;border-radius:2px;background:var(--gold)}
+  .cd{margin-top:8px;font-size:15px;color:var(--muted)}
+  .cityline{font-size:15px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--gold);margin-bottom:6px}
+
+  .times{width:100%;max-width:440px;margin:0 auto;background:var(--panel);
+    border:1px solid var(--chip-line);border-radius:16px;backdrop-filter:blur(6px);
+    padding:6px 0;overflow:hidden}
+  .times .prow{display:flex;align-items:center;gap:14px;padding:11px 18px;color:var(--muted)}
+  .times .prow + .prow{border-top:1px solid var(--chip-line)}
+  .times .prow svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .times .prow .bell{width:20px;height:20px;opacity:.6}
+  .times .pname{flex:1;font-size:16px;font-weight:600;color:var(--ink)}
+  .times .ptime{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .times .prow.now{background:var(--now-bg);color:var(--gold)}
+  .times .prow.now .pname,.times .prow.now .ptime{color:var(--gold)}
+  .times .prow.now .bell{opacity:1}
+
+  .ribbon{text-align:center;padding:10px 8px 2px}
+  .ribbon .ar{color:var(--accent);font-size:17px}
+  .ribbon .trans{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+  /* ---- Kalender ---- */
+  #view-calendar{overflow:auto;padding-top:16px}
+  #view-calendar table{width:100%;border-collapse:collapse;font-size:14px;
+    background:var(--panel);border-radius:12px;overflow:hidden;backdrop-filter:blur(6px)}
+  #view-calendar th{position:sticky;top:0;background:var(--table-head);color:var(--gold);
+    font-weight:600;padding:10px 6px;border-bottom:1px solid var(--chip-line);z-index:1}
+  #view-calendar td{padding:8px 6px;text-align:center;color:var(--muted);
+    border-bottom:1px solid var(--chip-line)}
+  #view-calendar td:first-child{text-align:left;padding-left:14px;color:var(--ink);white-space:nowrap}
+  #view-calendar tr.today td{background:var(--now-bg);color:var(--gold)}
+
+  /* ---- Pengaturan: label di atas field, kontrol full-width, tombol sejajar ---- */
+  #view-settings{justify-content:flex-start;padding-top:18px;overflow:auto}
+  .panel{background:var(--panel);border:1px solid var(--chip-line);border-radius:14px;
+    padding:18px 20px;backdrop-filter:blur(6px);max-width:640px;width:100%;margin:0 auto 16px}
+  .panel h2{margin:0 0 2px;font-size:17px;font-weight:600;color:var(--gold)}
+  .field{margin-top:14px}
+  .field label,.sound-title{display:block;font-size:12.5px;font-weight:600;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .field select,.sound-group select{width:100%;min-height:46px;font:inherit;font-size:15px;color:var(--ink);
+    padding:10px 38px 10px 14px;border-radius:12px;border:1px solid var(--chip-line);
+    background:rgba(128,128,128,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/14px;
+    appearance:none;-webkit-appearance:none}
+  .field select:active,.sound-group select:active{background-color:rgba(128,128,128,.25)}
+  .sound-group{margin-top:18px}
+  .sound-actions{display:flex;gap:8px;margin-top:9px}
+  .sound-actions button,.stoprow button{min-height:44px;font:inherit;font-size:14px;font-weight:600;
+    border-radius:12px;border:1px solid var(--chip-line);background:rgba(128,128,128,.12);color:var(--ink);
+    cursor:pointer;transition:background .15s;white-space:nowrap}
+  .sound-actions button{flex:1}
+  .sound-actions button.danger,.stoprow button.danger{color:#e06c68;border-color:rgba(201,80,76,.45)}
+  @media (hover:hover){.sound-actions button:hover,.stoprow button:hover{background:rgba(128,128,128,.22)}}
+  .sound-actions button:active,.stoprow button:active{background:rgba(128,128,128,.32)}
+  .stoprow{margin-top:18px}
+  .stoprow button{width:100%;padding:10px 26px}
+  .status{font-size:13px;margin-top:12px;min-height:17px;color:#5aa877}
+
+  @media (max-width:520px){
+    .card{padding-left:14px;padding-right:14px}
+    .times .prow{padding:10px 16px;gap:12px}
+    .times .pname,.times .ptime{font-size:15px}
+    .hijri{font-size:18px}.masehi{font-size:13px}
+    .panel{padding:14px}
+  }
+</style>
+</head>
+<body>
+  <div class="bg" id="bg0"></div>
+  <div class="bg" id="bg1"></div>
+  <div class="bg" id="bg2"></div>
+  <div class="scrim"></div>
+  <div class="card">
+    <header>
+      <div class="dates">
+        <div class="hijri" id="hijri">…</div>
+        <div class="masehi" id="masehi">…</div>
+      </div>
+      <div class="topright">
+        <nav>
+          <button class="iconbtn active" data-view="home" title="Home" aria-label="Home">
+            <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          </button>
+          <button class="iconbtn" data-view="calendar" title="Kalender" aria-label="Kalender">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          </button>
+          <button class="iconbtn" data-view="settings" title="Pengaturan" aria-label="Pengaturan">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="view-home" class="view">
+      <div class="clockwrap">
+        <div class="cityline" id="cityline"></div>
+        <div class="big" id="clock">--:--<span class="sec">:--</span></div>
+        <div class="nextline" id="nextline">…</div>
+        <div class="cd" id="countdown"></div>
+      </div>
+      <div class="times" id="times"></div>
+      <div class="ribbon">
+        <div class="ar">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّد &#xFDFA; &nbsp;Allahumma salli wa sallim 'ala nabiyyina Muhammad</div>
+        <div class="trans">“Agama adalah nasihat.” (HR. Muslim)</div>
+      </div>
+    </main>
+
+    <section id="view-calendar" class="view" hidden>
+      <table><thead><tr id="mHead"></tr></thead><tbody id="mBody"></tbody></table>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="panel">
+        <h2>Tampilan</h2>
+        <div class="field">
+          <label for="theme">Tema</label>
+          <select id="theme">
+            <option value="dark">Gelap</option>
+            <option value="light">Terang</option>
+            <option value="system">Sistem</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="palette">Palet warna</label>
+          <select id="palette">
+            <option value="auto">Ikut background</option>
+            <option value="madinah">Madinah</option>
+            <option value="makkah">Makkah</option>
+            <option value="aqsha">Aqsha</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Suara azan</h2>
+        <div class="sound-group">
+          <div class="sound-title">Umum</div>
+          <select class="sound" id="sound" title="Suara azan aktif"></select>
+          <div class="sound-actions">
+            <button id="test">▶ Test</button>
+            <button id="pick">Tambah file…</button>
+            <button class="danger" id="del">Hapus</button>
+          </div>
+        </div>
+        <div class="sound-group">
+          <div class="sound-title">Subuh</div>
+          <select class="sound" id="soundSubuh" title="Suara azan subuh"></select>
+          <div class="sound-actions">
+            <button id="testSubuh">▶ Test</button>
+            <button id="pickSubuh">Tambah file…</button>
+            <button class="danger" id="delSubuh">Hapus</button>
+          </div>
+        </div>
+        <div class="stoprow">
+          <button class="danger" id="stop">■ Stop azan</button>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+    </section>
+  </div>
+  <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
+  <audio id="player" preload="auto"></audio>
+
+<script>
+const { invoke } = (window.__TAURI__ && window.__TAURI__.core) || {};
+if (!invoke) document.body.innerHTML = '<p style="color:#a63d40;font-family:sans-serif;padding:24px">Gagal: jembatan Tauri tidak aktif.</p>';
+
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const $ = (id) => document.getElementById(id);
+
+let today = null;
+let range = null;
+let dateKey = null;
+let nextName = '';
+let fileInputFor = false; // upload berikutnya untuk azan subuh
+
+const status = (msg) => $('status').textContent = msg;
+
+// Ripple ala Android: WebView tidak memberi feedback sentuh bawaan pada tombol.
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest && e.target.closest('button');
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  const d = Math.max(r.width, r.height) * 2;
+  const s = document.createElement('span');
+  s.className = 'ripple';
+  s.style.width = s.style.height = d + 'px';
+  s.style.left = (e.clientX - r.left - d / 2) + 'px';
+  s.style.top = (e.clientY - r.top - d / 2) + 'px';
+  btn.appendChild(s);
+  setTimeout(() => s.remove(), 500);
+});
+
+// Di Android suara diputar WebView lewat elemen <audio> (backend mengirim event
+// "azan:play"); di desktop backend memutar sendiri via afplay.
+const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+const player = $('player');
+const tauriCore = (window.__TAURI__ && window.__TAURI__.core) || {};
+function stopAzanSound() {
+  player.pause();
+  player.currentTime = 0;
+}
+function playAzan(payload) {
+  if (!payload) return;
+  stopAzanSound();
+  player.volume = 1.0;
+  player.src = payload.startsWith('/') && tauriCore.convertFileSrc
+    ? tauriCore.convertFileSrc(payload)
+    : payload;
+  player.play().catch(e => status('gagal memutar: ' + e));
+}
+if (window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.listen) {
+  window.__TAURI__.event.listen('azan:play', (e) => playAzan(e.payload));
+  window.__TAURI__.event.listen('azan:stop', () => stopAzanSound());
+}
+
+// ---- Slideshow background + palet per gambar ----
+// Palet default mengikuti foto yang tampil (madinah/makkah/aqsha);
+// Settings > Palet bisa mengunci palet tertentu.
+const SLIDES = [
+  { img: 'bg-madinah.jpg', palette: 'madinah' },
+  { img: 'bg-makkah.jpg',  palette: 'makkah'  },
+  { img: 'bg-aqsha.jpg',   palette: 'aqsha'   },
+];
+const SLIDE_MS = 12000;
+
+let paletteMode = 'auto'; // dimuat dari SQLite via get_config saat startup
+function applyPalette(slide) {
+  document.documentElement.dataset.palette = paletteMode === 'auto' ? slide.palette : paletteMode;
+}
+$('palette').onchange = () => {
+  paletteMode = $('palette').value;
+  if (invoke) invoke('set_config', { key: 'palette', value: paletteMode }).catch(() => {});
+  applyPalette(SLIDES[slideIdx]);
+};
+
+function showSlide(i) {
+  const cur = document.querySelector('.bg.show');
+  const idx = i % SLIDES.length;
+  const el = $('bg' + idx);
+  slideIdx = idx;
+  if (cur === el) return;
+  if (cur) cur.classList.remove('show');
+  el.style.backgroundImage = `url('${SLIDES[idx].img}')`;
+  el.classList.add('show');
+  applyPalette(SLIDES[idx]);
+}
+let slideIdx = 0;
+showSlide(0);
+setInterval(() => { slideIdx = (slideIdx + 1) % SLIDES.length; showSlide(slideIdx); }, SLIDE_MS);
+// Preload sisanya agar transisi mulus.
+SLIDES.slice(1).forEach(s => { const im = new Image(); im.src = s.img; });
+
+// ---- Tema: dark | light | system (SQLite: config.theme) ----
+const media = window.matchMedia('(prefers-color-scheme: light)');
+function applyTheme(mode) {
+  const light = mode === 'light' || (mode === 'system' && media.matches);
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+}
+let themeMode = 'dark'; // dimuat dari SQLite via get_config saat startup
+applyTheme(themeMode);
+media.addEventListener('change', () => { if (themeMode === 'system') applyTheme('system'); });
+$('theme').onchange = () => {
+  themeMode = $('theme').value;
+  if (invoke) invoke('set_config', { key: 'theme', value: themeMode }).catch(() => {});
+  applyTheme(themeMode);
+};
+
+const wibNow = () => new Date(Date.now() + 7*3600*1000);
+function wibSeconds() {
+  const d = wibNow();
+  return d.getUTCHours()*3600 + d.getUTCMinutes()*60 + d.getUTCSeconds();
+}
+const pad = (n) => String(n).padStart(2, '0');
+
+let hijriCacheKey = '';
+function renderDates() {
+  const d = wibNow();
+  const key = d.toISOString().slice(0, 10);
+  $('masehi').textContent = `${DAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  if (key !== hijriCacheKey) {
+    hijriCacheKey = key;
+    // ponytail: Umm al-Qura (Intl bawaan) ±1 hari dari rukyat; ganti ke API bila perlu presisi.
+    // Ambil angka saja lalu petakan nama bulan — ICU 'id' memberi nama bulan Masehi
+    // ("Juli") dan era ("SM") untuk kalender Islam, bukan nama Hijriyah.
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',
+      { day: 'numeric', month: 'numeric', year: 'numeric' })
+      .formatToParts(new Date()).map(x => [x.type, x.value]));
+    const HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiulawal', 'Rabiulakhir',
+      'Jumadilawal', 'Jumadilakhir', 'Rajab', "Sya'ban", 'Ramadhan', 'Syawal',
+      'Dzulqaidah', 'Dzulhijjah'];
+    $('hijri').textContent = `${p.day} ${HIJRI_MONTHS[+p.month - 1]} ${p.year} H`;
+  }
+}
+
+function renderClock() {
+  const s = wibSeconds();
+  $('clock').innerHTML = `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}<span class="sec">:${pad(s%60)}</span>`;
+}
+
+const PRAYER_ICONS = {
+  Subuh: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+  Terbit: '<svg viewBox="0 0 24 24"><path d="M12 3v3M4.9 6.9l1.4 1.4M19.1 6.9l-1.4 1.4"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M2 20h20M12 11V8M9.8 10.2 12 8l2.2 2.2"/></svg>',
+  Zuhur: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  Asar: '<svg viewBox="0 0 24 24"><circle cx="16.5" cy="6.5" r="3"/><path d="M6 19h11a4 4 0 0 0 .6-7.94A5.5 5.5 0 0 0 7 9.1 4.5 4.5 0 0 0 6 19Z"/></svg>',
+  Maghrib: '<svg viewBox="0 0 24 24"><path d="M12 6V3M4.9 6.9l1.4 1.4M19.1 6.9l-1.4 1.4"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M2 20h20M12 12V9M9.8 10.8 12 13l2.2-2.2"/></svg>',
+  Isya: '<svg viewBox="0 0 24 24"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5Z"/><path d="M17.5 3.5l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5Z"/></svg>',
+};
+const BELL_ICON = '<svg class="bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>';
+
+function renderTimes() {
+  if (!today) return;
+  $('times').innerHTML = today.times.map(t =>
+    `<div class="prow${t.name === nextName ? ' now' : ''}">
+      ${PRAYER_ICONS[t.name] || ''}
+      <span class="pname">${t.name}</span>
+      <span class="ptime">${t.display.replace('.', ':')}</span>
+      ${BELL_ICON}
+    </div>`).join('');
+}
+
+function renderNext() {
+  if (!today) return;
+  const sod = wibSeconds();
+  const prayers = today.times.filter(t => t.name !== 'Terbit');
+  let next = prayers.find(t => t.minutes*60 > sod);
+  let left;
+  if (next) {
+    left = next.minutes*60 - sod;
+  } else {
+    next = prayers[0]; // Subuh besok
+    left = 86400 - sod + next.minutes*60;
+  }
+  nextName = next.name;
+  const h = Math.floor(left/3600), m = Math.floor(left%3600/60), s = left%60;
+  $('nextline').innerHTML = `Menuju <b>${next.name}</b> ${h}j ${m}m ${s}d`;
+  $('countdown').textContent = `${next.name} pukul ${next.display.replace('.', ':')}`;
+  $('cityline').textContent = today.city;
+  renderTimes();
+}
+
+function renderMonth() {
+  if (!range) return;
+  $('mHead').innerHTML = '<th></th>' + ['Subuh','Terbit','Zuhur','Asar','Maghrib','Isya'].map(n => `<th>${n}</th>`).join('');
+  $('mBody').innerHTML = range.map(s => {
+    const dt = new Date(s.date + 'T00:00:00Z');
+    const cells = s.times.map(t => `<td>${t.display.replace('.', ':')}</td>`).join('');
+    return `<tr class="${s.date === dateKey ? 'today' : ''}"><td>${DAYS[dt.getUTCDay()]}, ${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()].slice(0,3)}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function switchView(view) {
+  document.querySelectorAll('.iconbtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  for (const id of ['home', 'calendar', 'settings']) $(`view-${id}`).hidden = id !== view;
+  if (view === 'calendar') {
+    if (range) renderMonth();
+    else invoke('get_range', { days: 30 }).then(r => { range = r; renderMonth(); });
+  }
+}
+
+async function loadToday() {
+  today = await invoke('get_schedule');
+  dateKey = today.date;
+  renderNext();
+}
+
+function tick() {
+  if (!today) return;
+  const d = wibNow();
+  const key = d.toISOString().slice(0,10);
+  if (key !== dateKey) { // ganti hari: ambil jadwal baru, reset daftar 30 hari
+    range = null;
+    hijriCacheKey = '';
+    loadToday().then(() => { if (!$('view-calendar').hidden) { range = null; switchView('calendar'); } });
+    return;
+  }
+  renderDates();
+  renderClock();
+  renderNext();
+}
+
+if (invoke) {
+  document.querySelectorAll('.iconbtn').forEach(b => b.onclick = () => switchView(b.dataset.view));
+
+  $('test').onclick = () => {
+    status('memutar suara…');
+    invoke('test_sound', { subuh: false }).then(r => status(r === 'playing' ? 'suara diputar' : r))
+      .catch(e => status('gagal: ' + e));
+  };
+  $('testSubuh').onclick = () => {
+    status('memutar suara subuh…');
+    invoke('test_sound', { subuh: true }).then(r => status(r === 'playing' ? 'suara diputar' : r))
+      .catch(e => status('gagal: ' + e));
+  };
+  $('pick').onclick = () => pickSound(false);
+  $('pickSubuh').onclick = () => pickSound(true);
+  function pickSound(subuh) {
+    if (IS_ANDROID) { fileInputFor = subuh; $('fileInput').click(); return; }
+    status('memilih file…');
+    invoke('pick_sound', { subuh }).then(name => {
+      status('file suara ditambahkan & diaktifkan: ' + name);
+      loadSounds();
+    }).catch(e => status(String(e) === 'dibatalkan' ? 'dibatalkan' : 'gagal: ' + e));
+  }
+  // true = upload berikutnya untuk azan subuh.
+  $('fileInput').onchange = () => {
+    const file = $('fileInput').files[0];
+    $('fileInput').value = '';
+    if (!file) return;
+    status('menyimpan suara…');
+    const reader = new FileReader();
+    reader.onerror = () => status('gagal membaca file');
+    reader.onload = () => {
+      const dataBase64 = String(reader.result).split(',', 2)[1] || '';
+      invoke('save_sound', { name: file.name, dataBase64, subuh: fileInputFor }).then(name => {
+        status('file suara ditambahkan & diaktifkan: ' + name);
+        loadSounds();
+        player.src = URL.createObjectURL(file);
+        player.play().catch(() => {});
+      }).catch(e => status('gagal: ' + e));
+    };
+    reader.readAsDataURL(file);
+  };
+  $('sound').onchange = () => {
+    const name = $('sound').value;
+    invoke('set_sound', { name, subuh: false })
+      .then(() => status(name ? 'suara aktif: ' + soundLabel(name) : 'suara aktif: default (umum.mp3)'))
+      .catch(e => { status('gagal: ' + e); loadSounds(); });
+  };
+  $('soundSubuh').onchange = () => {
+    const name = $('soundSubuh').value;
+    invoke('set_sound', { name, subuh: true })
+      .then(() => status(name ? 'suara subuh aktif: ' + soundLabel(name) : 'suara subuh: default (subuh.mp3)'))
+      .catch(e => { status('gagal: ' + e); loadSounds(); });
+  };
+  $('del').onclick = () => deleteSound($('sound'));
+  $('delSubuh').onclick = () => deleteSound($('soundSubuh'));
+  function deleteSound(sel) {
+    const name = sel.value;
+    if (!name) { status('pilih file yang mau dihapus'); return; }
+    if (!confirm(`Hapus file suara "${name}"?`)) return;
+    invoke('delete_sound', { name }).then(() => {
+      status('file suara dihapus: ' + name);
+      loadSounds();
+    }).catch(e => status('gagal: ' + e));
+  }
+  $('stop').onclick = () => { stopAzanSound(); invoke('stop_azan').then(() => status('dihentikan')); };
+
+  invoke('get_config').then(cfg => {
+    if (!cfg) return;
+    if (cfg.theme) { themeMode = cfg.theme; $('theme').value = cfg.theme; applyTheme(themeMode); }
+    if (cfg.palette) { paletteMode = cfg.palette; $('palette').value = cfg.palette; applyPalette(SLIDES[slideIdx]); }
+  }).catch(() => {});
+
+  loadSounds();
+  renderDates();
+  renderClock();
+  loadToday().then(() => setInterval(tick, 1000))
+    .catch(e => status('gagal jadwal: ' + e));
+}
+
+// Label muadzin dari master data SQLite via list_sounds; diisi loadSounds().
+let soundLabels = {};
+const soundLabel = (n) => soundLabels[n] || n;
+
+async function loadSounds() {
+  const [sounds, active, activeSubuh] = await Promise.all([
+    invoke('list_sounds'), invoke('get_sound'), invoke('get_subuh_sound'),
+  ]);
+  soundLabels = {};
+  for (const s of sounds) soundLabels[s.name] = s.muezzin ? `${s.muezzin} (${s.name})` : s.name;
+  // Slot Umum dan Subuh tidak dicampur: Umum = kind umum/custom, Subuh = subuh/custom.
+  const byKind = (exclude) => sounds.filter(s => s.kind !== exclude).map(s => s.name);
+  // Opsi "Default" hanya bila file default tidak ada di folder sounds/.
+  const opts = (act, def, list) => {
+    const sel = act || def;
+    const head = list.includes(def) ? '' : '<option value="">Default</option>';
+    const extra = sel && !list.includes(sel)
+      ? `<option value="${sel}" selected>${soundLabel(sel)}</option>` : '';
+    return head + extra + list.map(n =>
+      `<option value="${n}"${!extra && n === sel ? ' selected' : ''}>${soundLabel(n)}</option>`).join('');
+  };
+  $('sound').innerHTML = opts(active, 'umum.mp3', byKind('subuh'));
+  $('soundSubuh').innerHTML = opts(activeSubuh, 'subuh.mp3', byKind('umum'));
+}
+</script>
+</body>
+</html>

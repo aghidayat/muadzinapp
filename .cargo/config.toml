@@ -1,0 +1,7 @@
+# Android 15+ / 16 KB page size: LOAD segment .so harus align 16 KB
+# (syarat runtime device 16KB dan upload Google Play sejak Nov 2025).
+[target.aarch64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384", "-C", "link-arg=-Wl,-z,common-page-size=16384"]
+
+[target.x86_64-linux-android]
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384", "-C", "link-arg=-Wl,-z,common-page-size=16384"]

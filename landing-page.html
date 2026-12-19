@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muadzin App — Jadwal Salat & Azan Otomatis</title>
+<meta name="description" content="Jadwal salat akurat offline, countdown azan terdekat, dan azan otomatis berbunyi walau aplikasi ditutup. Gratis, tanpa iklan, tanpa akun.">
+<link rel="icon" type="image/png" sizes="144x144" href="assets/playstore_android_assets/mipmap-xxhdpi/ic_launcher.png">
+<link rel="apple-touch-icon" sizes="512x512" href="assets/playstore_android_assets/play-store-icon-512.png">
+<meta name="theme-color" content="#0c1512">
+<style>
+  :root{
+    --bg:#0c1512; --panel:#121d18; --line:rgba(148,196,164,.16);
+    --ink:#eef4ef; --muted:#9db3a6; --green:#2fa37a; --green-soft:rgba(47,163,122,.85);
+    --green-dim:rgba(47,163,122,.12); --hero-glow:rgba(47,163,122,.14);
+    --cta-bg:#17352a; --cta-hover:#1d4536;
+  }
+  :root[data-theme="light"]{
+    --bg:#f6f9f6; --panel:#ffffff; --line:rgba(20,60,42,.14);
+    --ink:#17251e; --muted:#54685d; --green:#1c7a58; --green-soft:rgba(28,122,88,.9);
+    --green-dim:rgba(28,122,88,.1); --hero-glow:rgba(28,122,88,.1);
+    --cta-bg:#1c7a58; --cta-hover:#166349;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,'Google Sans','Segoe UI',Roboto,sans-serif;line-height:1.6;
+    transition:background .25s,color .25s}
+  a{color:var(--green)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+
+  /* theme toggle */
+  .tbtn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center}
+  .tbtn:hover{color:var(--green)}
+  .tbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  :root[data-theme="dark"] .ic-sun{display:block}
+  :root[data-theme="dark"] .ic-moon{display:none}
+  :root[data-theme="light"] .ic-sun{display:none}
+  :root[data-theme="light"] .ic-moon{display:block}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+  .brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;
+    display:inline-flex;align-items:center;gap:10px}
+  .brand b{color:var(--green)}
+  .brand img{width:34px;height:34px;border-radius:10px;display:block}
+  .hero-icon{width:112px;height:112px;border-radius:32px;margin:0 auto 26px;display:block;
+    box-shadow:0 18px 48px rgba(0,0,0,.45)}
+  .nav nav{display:flex;gap:6px;align-items:center}
+  .nav nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px}
+  .nav nav a:hover{color:var(--ink);background:var(--green-dim)}
+
+  /* hero */
+  .hero{padding:96px 0 72px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 70% 55% at 50% -5%,var(--hero-glow),transparent);
+    pointer-events:none}
+  .kicker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--green);border:1px solid var(--green-soft);
+    border-radius:999px;padding:7px 18px;margin-bottom:26px;background:var(--green-dim)}
+  h1{font-size:clamp(36px,6vw,62px);font-weight:700;line-height:1.12;letter-spacing:-1px;
+    max-width:840px;margin:0 auto 20px}
+  h1 em{font-style:normal;color:var(--green)}
+  .hero p{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:640px;margin:0 auto 38px}
+  .cta{display:inline-flex;align-items:center;gap:14px;background:var(--cta-bg);color:#fff;
+    text-decoration:none;padding:14px 26px;border-radius:14px;border:1px solid var(--line);
+    transition:transform .15s,background .15s}
+  .cta:hover{background:var(--cta-hover);transform:translateY(-2px)}
+  .cta svg{width:26px;height:26px;fill:currentColor}
+  .cta .txt{text-align:left;line-height:1.15}
+  .cta .small{font-size:11px;letter-spacing:.4px;text-transform:uppercase;opacity:.8;display:block}
+  .cta .big{font-size:19px;font-weight:600}
+  .note{margin-top:16px;font-size:14px;color:var(--muted)}
+
+  /* features */
+  section{padding:72px 0}
+  .sec-head{max-width:640px;margin:0 auto 48px;text-align:center}
+  .sec-head h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px;margin-bottom:12px}
+  .sec-head p{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 24px}
+  .feat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    background:var(--green-dim);margin-bottom:16px}
+  .feat .ic svg{width:24px;height:24px;stroke:var(--green);fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .feat h3{font-size:18px;margin-bottom:8px}
+  .feat p{font-size:15px;color:var(--muted)}
+
+  /* band azan */
+  .band{background:var(--panel);border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);text-align:center}
+  .band h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.5px;max-width:700px;margin:0 auto 14px}
+  .band p{color:var(--muted);max-width:640px;margin:0 auto 30px}
+
+  /* privacy */
+  #privacy .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    padding:36px;max-width:760px;margin:0 auto}
+  #privacy h3{font-size:17px;margin:22px 0 6px;color:var(--green)}
+  #privacy h3:first-of-type{margin-top:0}
+  #privacy p{font-size:15px;color:var(--muted)}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+  footer a{color:var(--muted);text-decoration:none;margin-left:18px}
+  footer a:hover{color:var(--ink)}
+
+  @media (max-width:560px){
+    .nav nav a{padding:8px 10px;font-size:14px}
+    .hero{padding:64px 0 52px}
+    section{padding:52px 0}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="assets/playstore_android_assets/mipmap-xhdpi/ic_launcher.png" alt="Logo Muadzin App">
+      <span>Muadzin <b>App</b></span>
+    </a>
+    <nav>
+      <a href="#fitur">Fitur</a>
+      <a href="#privacy">Privacy Policy</a>
+      <button class="tbtn" id="themeBtn" title="Ganti tema" aria-label="Ganti tema">
+        <svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <img class="hero-icon" src="assets/playstore_android_assets/play-store-icon-512.png" alt="Muadzin App">
+      <span class="kicker">Gratis · Tanpa Iklan · Tanpa Akun</span>
+      <h1>Jangan pernah lagi <em>terlambat salat</em>. Biarkan Muadzin App yang menagih.</h1>
+      <p>Jadwal salat akurat dihitung offline di HP Anda. Azan berbunyi tepat waktu
+         walau aplikasi ditutup dan layar mati — seperti alarm masjid di saku Anda.</p>
+      <a class="cta" href="https://play.google.com/store/apps/details?id=com.muadzinapp"
+         target="_blank" rel="noopener">
+        <svg viewBox="0 0 512 512"><path d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
+        <span class="txt">
+          <span class="small">Dapatkan di</span>
+          <span class="big">Google Play</span>
+        </span>
+      </a>
+      <div class="note">Ukuran ±19 MB · Android 7.0 (API 24) ke atas · Bahasa Indonesia</div>
+    </div>
+  </div>
+
+  <!-- FITUR -->
+  <section id="fitur">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Semua yang Anda butuhkan, satu layar</h2>
+        <p>Tanpa tab yang berantakan, tanpa langkah yang bertele-tele. Buka aplikasi —
+           semuanya sudah di depan mata.</p>
+      </div>
+      <div class="grid">
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <h3>Jadwal salat presisi</h3>
+          <p>Subuh, Terbit, Zuhur, Asar, Maghrib, dan Isya dihitung dengan metode
+             astronomis standar Kemenag (metode Singapore, asar Hanafi) — akurat
+             di mana pun Anda berada, tanpa perlu internet sekalipun.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M15 4V2m0 20v-2M9 4V2m0 20v-2M4 9H2m20 0h-2M4 15H2m20 0h-2"/><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 12h2l1.5-2.5L14 14h1"/></svg></div>
+          <h3>Countdown azan terdekat</h3>
+          <p>Hitung mundur ke azan berikutnya sampai level detik. Waktu yang sedang
+             ditunggu disorot warna hijau, jadi sekali lirik Anda langsung tahu
+             berapa lama lagi waktunya.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></div>
+          <h3>Azan otomatis di background</h3>
+          <p>Alarm native Android memutar suara azan <strong>walau aplikasi ditutup
+             dan layar mati</strong> — tahan di HP yang agresif membunuh aplikasi
+             background. Notifikasi lengkap dengan tombol Stop.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6"/></svg></div>
+          <h3>Suara muadzin pilihan Anda</h3>
+          <p>Terpesona suara azan tertentu? Unggah rekaman sendiri (mp3, m4a, wav,
+             aac) dan jadikan suara azan default. Tersedia dua slot: satu untuk
+             azan umum, satu khusus Subuh.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></div>
+          <h3>Kalender Masehi &amp; Hijriyah</h3>
+          <p>Tanggal Hijriyah otomatis di header setiap hari, plus kalender jadwal
+             salat 30 hari ke depan untuk merencanakan jadwal kerja, acara
+             keluarga, atau i'tikaf.</p>
+        </div>
+        <div class="feat">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <h3>Tampilan yang menenangkan</h3>
+          <p>Latar belakang Masjid Nabawi, Masjidil Haram, dan Al-Aqsha berganti
+             otomatis. Tema gelap, terang, dan ikut sistem — hijau Madinah di
+             seluruh aplikasi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AZAN BAND -->
+  <div class="band">
+    <section>
+      <div class="wrap">
+        <h2>Seperti punya muadzin pribadi di rumah</h2>
+        <p>Suara azan dikeraskan di atas volume aplikasi lain, dengan penyesuaian
+           gain otomatis — tidak kalah dengan suara speaker kamar. Khusus Subuh,
+           Anda bisa mengatur suara yang berbeda, persis adzan Subuh di masjid.</p>
+        <a class="cta" href="https://play.google.com/store/apps/details?id=com.muadzinapp"
+           target="_blank" rel="noopener">
+          <svg viewBox="0 0 512 512"><path d="M325.3 234.3 104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
+          <span class="txt">
+            <span class="small">Unduh gratis di</span>
+            <span class="big">Google Play</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- PRIVACY -->
+  <section id="privacy">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Privacy Policy</h2>
+        <p>Terakhir diperbarui: 17 Desember 2026</p>
+      </div>
+      <div class="card">
+        <h3>Data yang kami kumpulkan</h3>
+        <p>Muadzin App <strong>tidak mengumpulkan, menyimpan, atau membagikan data
+           pribadi apa pun</strong>. Tidak ada akun, tidak ada pelacakan, tidak
+           ada iklan, tidak ada analitik pihak ketiga.</p>
+        <h3>Jadwal salat</h3>
+        <p>Dihitung sepenuhnya di perangkat menggunakan rumus astronomis. Aplikasi
+           tidak mengirim lokasi atau data lain ke server mana pun.</p>
+        <h3>Suara azan yang Anda unggah</h3>
+        <p>File audio hanya disimpan di penyimpanan lokal perangkat Anda dan tidak
+           pernah dikirim keluar dari perangkat.</p>
+        <h3>Izin yang diminta</h3>
+        <p>Notifikasi (pengingat azan), alarm tepat waktu (azan berbunyi presisi),
+           dan audio (memutar suara azan). Semua dipakai semata untuk fungsi
+           pengingat salat.</p>
+        <h3>Kontak</h3>
+        <p>Pertanyaan tentang privasi: <a href="mailto:email@anda.example">email@anda.example</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Muadzin App · Dibuat untuk umat</span>
+    <span>
+      <a href="#fitur">Fitur</a>
+      <a href="#privacy">Privacy Policy</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+// Tema: dark default; pilihan disimpan di localStorage; tanpa pilihan = ikut sistem.
+const KEY = 'muadzin-landing-theme';
+const root = document.documentElement;
+const saved = localStorage.getItem(KEY);
+if (saved) root.dataset.theme = saved;
+else if (window.matchMedia('(prefers-color-scheme: light)').matches) root.dataset.theme = 'light';
+document.getElementById('themeBtn').onclick = () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  localStorage.setItem(KEY, next);
+};
+</script>
+
+</body>
+</html>
