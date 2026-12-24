@@ -138,7 +138,7 @@ fn schedule_for(day_offset: i64) -> Schedule {
 
 // Suara azan: file aktif (nama disimpan di sound.txt) dari folder sounds/,
 // fallback umum.mp3.
-const AUDIO_EXTS: [&str; 7] = ["mp3", "m4a", "wav", "aiff", "aif", "aac", "caf"];
+const AUDIO_EXTS: [&str; 8] = ["mp3", "m4a", "wav", "aiff", "aif", "aac", "caf", "webm"];
 
 /// Suara bawaan (nama muadzin ditampilkan UI): hanya 2 default — umum + subuh.
 /// File lean mono 48 kbps di assets/default-sounds/ (asli full-quality tetap di
@@ -180,7 +180,8 @@ fn db(dir: &std::path::Path) -> rusqlite::Result<rusqlite::Connection> {
     let conn = rusqlite::Connection::open(dir.join("muadzin.db"))?;
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-         CREATE TABLE IF NOT EXISTS sounds(name TEXT PRIMARY KEY, muezzin TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT 'custom', builtin INTEGER NOT NULL DEFAULT 0);",
+         CREATE TABLE IF NOT EXISTS sounds(name TEXT PRIMARY KEY, muezzin TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT 'custom', builtin INTEGER NOT NULL DEFAULT 0);
+         CREATE TABLE IF NOT EXISTS backgrounds(name TEXT PRIMARY KEY, path TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'custom', builtin INTEGER NOT NULL DEFAULT 0);",
     )?;
     Ok(conn)
 }
@@ -228,6 +229,44 @@ fn seed_db(dir: &std::path::Path) {
             let v = read_active(dir, txt);
             if !v.is_empty() {
                 cfg_set(dir, key, &v);
+            }
+        }
+    }
+
+
+}
+/// Seed backgrounds from assets/backgrounds folder and import from old txt files.
+fn seed_backgrounds(dir: &std::path::Path) {
+    if let Ok(c) = db(dir) {
+        // Import from assets/backgrounds folder
+        let bg_dir = std::path::Path::new("assets/backgrounds");
+        if bg_dir.is_dir() {
+            if let Ok(entries) = std::fs::read_dir(bg_dir) {
+                for entry in entries.flatten() {
+                    let name = entry.file_name().to_string_lossy().into_owned();
+                    let path = entry.path().to_string_lossy().to_string();
+                    let ext = std::path::Path::new(&name)
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .unwrap_or("")
+                        .to_ascii_lowercase();
+                    let allowed = ["png", "jpg", "jpeg", "webp"];
+                    if allowed.contains(&ext.as_str()) {
+                        let _ = c.execute(
+                            "INSERT OR IGNORE INTO backgrounds(name,path,kind,builtin) VALUES(?1,?2,'custom',0)",
+                            [&name, &path],
+                        );
+                    }
+                }
+            }
+        }
+        // Import from old txt files
+        for (txt, key) in [("background.txt", "background"), ("background_subuh.txt", "background_subuh")] {
+            if cfg_get(dir, key).is_empty() {
+                let v = read_active(dir, txt);
+                if !v.is_empty() {
+                    cfg_set(dir, key, &v);
+                }
             }
         }
     }
@@ -684,6 +723,70 @@ fn save_sound(
     Ok(clean)
 }
 
+
+/// Simpan background image dari frontend (base64).
+/// Disimpan ke assets/backgrounds/<nama_file> dan diregistrasi di SQLite.
+/// Bisa dipilih sebagai latar belakang azan (umum/subuh).
+#[tauri::command]
+fn save_background_image(
+    name: String,
+    data_base64: String,
+    kind: Option<String>,
+    dir: State<AppDir>,
+) -> Result<String, String> {
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+
+    let clean = name
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or("background")
+        .trim()
+        .to_string();
+
+    // Validate format: only png, jpg, webp
+    let ext = std::path::Path::new(&clean)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+
+    let allowed_exts = ["png", "jpg", "jpeg", "webp"];
+    if !allowed_exts.contains(&ext.as_str()) {
+        return Err(format!("format .{ext} tidak didukung untuk background. Gunakan png, jpg, atau webp"));
+    }
+
+    let bytes = STANDARD
+        .decode(data_base64.as_bytes())
+        .map_err(|e| format!("data file rusak: {e}"))?;
+
+    // Validasi ukuran: max 2MB
+    if bytes.len() > 2 * 1024 * 1024 {
+        return Err("file terlalu besar (max 2MB)".into());
+    }
+
+    let dest_dir = std::path::PathBuf::from("assets/backgrounds");
+    std::fs::create_dir_all(&dest_dir).map_err(|e| format!("gagal buat folder: {e}"))?;
+
+    let dest_path = dest_dir.join(&clean);
+    std::fs::write(&dest_path, &bytes).map_err(|e| format!("gagal menyimpan: {e}"))?;
+
+    // Register di SQLite
+    let kind_val = kind.unwrap_or_else(|| "custom".to_string());
+if let Ok(c) = db(&dir.0) {
+        let _ = c.execute(
+            "INSERT OR REPLACE INTO backgrounds(name,path,kind,builtin) VALUES(?1,?2,?3,0)",
+            [&clean, &dest_path.to_string_lossy().to_string(), &kind_val],
+        );
+    }
+
+    // Mirror ke file txt untuk konsistensi
+    let txt_file = if kind_val == "subuh" { "background_subuh.txt" } else { "background.txt" };
+    let _ = std::fs::write(dir.0.join(txt_file), &clean);
+
+    flog(&format!("save_background_image: {clean} ({} byte)", bytes.len()));
+    Ok(clean)
+}
+
 #[tauri::command]
 fn stop_azan(app: tauri::AppHandle, player: State<'_, std::sync::Arc<SharedPlayer>>) -> String {
     stop_sound(&app, &player);
@@ -760,6 +863,7 @@ pub fn run() {
             }
             seed_default_sounds(&dir);
             seed_db(&dir);
+            seed_backgrounds(&dir);
             spawn_azan_thread(app.handle().clone(), thread_player.clone(), dir.clone());
             app.manage(AppDir(dir));
             Ok(())
@@ -778,6 +882,7 @@ pub fn run() {
             delete_sound,
             pick_sound,
             save_sound,
+            save_background_image,
             stop_azan,
             test_sound,
             is_playing
@@ -834,6 +939,7 @@ mod tests {
         std::fs::write(dir.join("sound.txt"), "masjid.mp3").unwrap();
         // DB kosong: katalog bawaan dibuat + suara aktif lama diimpor dari txt
         super::seed_db(&dir);
+            super::seed_backgrounds(&dir);
         assert_eq!(super::active_name(&dir), "masjid.mp3");
         let names: Vec<String> = super::list_sounds_in(&dir);
         assert_eq!(names, vec!["masjid.mp3"]);
@@ -841,7 +947,7 @@ mod tests {
         let builtin: i64 = c
             .query_row("SELECT COUNT(*) FROM sounds WHERE builtin=1", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(builtin, 5);
+        assert_eq!(builtin, 2);
         drop(c);
         // set_active: DB jadi sumber utama + mirror txt tetap ditulis
         super::set_active(&dir, false, "umum2.mp3");

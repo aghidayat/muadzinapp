@@ -28,6 +28,21 @@
   /* ---- Palet aksen per background (Settings > Palet; "auto" ikut slide) ---- */
   :root[data-palette="makkah"]{--gold:#f0a35a;--accent:rgba(240,163,90,.85)}
   :root[data-theme="light"][data-palette="makkah"]{--gold:#8f5a12;--accent:rgba(143,90,18,.9)}
+  /* ---- Palet warna solid (lembut); hitam/putih dicerminkan per tema agar tetap terbaca ---- */
+  :root[data-palette="red"]{--gold:#ee8b7d;--accent:rgba(238,139,125,.85)}
+  :root[data-theme="light"][data-palette="red"]{--gold:#b23c2e;--accent:rgba(178,60,46,.9)}
+  :root[data-palette="green"]{--gold:#8fce97;--accent:rgba(143,206,151,.85)}
+  :root[data-theme="light"][data-palette="green"]{--gold:#2f7534;--accent:rgba(47,117,52,.9)}
+  :root[data-palette="blue"]{--gold:#8db4e5;--accent:rgba(141,180,229,.85)}
+  :root[data-theme="light"][data-palette="blue"]{--gold:#2b5ea6;--accent:rgba(43,94,166,.9)}
+  :root[data-palette="black"]{--gold:#d9d9d9;--accent:rgba(217,217,217,.85)}
+  :root[data-theme="light"][data-palette="black"]{--gold:#14161a;--accent:rgba(20,22,26,.9)}
+  :root[data-palette="white"]{--gold:#ffffff;--accent:rgba(255,255,255,.9)}
+  :root[data-theme="light"][data-palette="white"]{--gold:#7c8590;--accent:rgba(124,133,144,.9)}
+  :root[data-palette="gray"]{--gold:#b9bfc7;--accent:rgba(185,191,199,.85)}
+  :root[data-theme="light"][data-palette="gray"]{--gold:#5c636b;--accent:rgba(92,99,107,.9)}
+  :root[data-palette="brown"]{--gold:#d3a97e;--accent:rgba(211,169,126,.85)}
+  :root[data-theme="light"][data-palette="brown"]{--gold:#8a5a2b;--accent:rgba(138,90,43,.9)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   button,select,a{-webkit-tap-highlight-color:transparent}
   button:focus,select:focus{outline:none}
@@ -43,15 +58,17 @@
   .scrim{position:fixed;inset:0;z-index:-1;background:
     linear-gradient(180deg,var(--scrim-top) 0%,var(--scrim-mid) 40%,var(--scrim-bot) 100%)}
   .card{position:relative;min-height:100vh;display:flex;flex-direction:column;
-    /* padding bawah = tinggi nav fixed (48px) + offset bawahnya + gap 14px, agar konten tidak tertutup nav */
-    padding:max(18px,env(safe-area-inset-top)) 26px calc(62px + max(14px,env(safe-area-inset-bottom)))}
+    /* padding bawah = tinggi nav fixed (60px incl. padding) + offset bawahnya + gap 14px, agar konten tidak tertutup nav */
+    padding:max(18px,env(safe-area-inset-top)) 26px calc(74px + max(14px,env(safe-area-inset-bottom)))}
 
   .hero{padding:8px 12px;text-align:center}
   .dates{margin-bottom:14px}
   .hijri{font-size:20px;font-weight:700;line-height:1.25;color:var(--gold);text-shadow:var(--date-shadow);white-space:nowrap}
   .masehi{font-size:15px;color:var(--muted);margin-top:3px}
+  /* Backdrop nav: --panel = hitam pekat di dark, putih di light (ikut data-theme). */
   nav{position:fixed;left:26px;right:26px;bottom:max(14px,env(safe-area-inset-bottom));z-index:10;
-    display:flex;gap:8px}
+    display:flex;gap:8px;padding:6px;border-radius:16px;border:1px solid var(--chip-line);
+    background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   .iconbtn{flex:1;height:48px;border-radius:12px;border:1px solid transparent;
     background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
   @media (hover:hover){.iconbtn:hover{color:var(--ink);background:rgba(128,128,128,.18)}}
@@ -69,16 +86,18 @@
     font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.25)}
   .big .sec{color:var(--gold);font-size:.55em;font-weight:400}
   .cityline{font-size:clamp(26px,6vw,30px);font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
-    color:var(--gold);margin-bottom:8px}
+    color:var(--gold);margin-top:10px}
   .cityline .menuju{font-size:.5em;font-weight:400;letter-spacing:1px;text-transform:none}
 
-  /* ---- Kiblat ---- */
-  #view-qibla{align-items:center;justify-content:center;text-align:center}
+  /* ---- Kiblat: fixed screen, halaman dikunci scroll selama view ini tampil ---- */
+  #view-qibla{align-items:center;justify-content:center;text-align:center;
+    overflow:hidden;touch-action:none;overscroll-behavior:contain}
+  body:has(#view-qibla:not([hidden])){overflow:hidden}
   .qb-panel{background:var(--panel);border:1px solid var(--chip-line);border-radius:20px;
     backdrop-filter:blur(6px);padding:28px 24px 24px;display:flex;flex-direction:column;
-    align-items:center;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+    align-items:center;box-shadow:0 4px 24px rgba(0,0,0,.18);max-height:100%;overflow:hidden}
   .qb-title{font-size:22px;font-weight:700;color:var(--ink);margin-bottom:24px}
-  .dialwrap{position:relative;width:270px;height:270px}
+  .dialwrap{position:relative;width:min(270px,68vw,42vh);height:min(270px,68vw,42vh)}
   .dial{position:absolute;inset:0;border-radius:50%;background:var(--chip-bg);
     border:1px solid var(--chip-line);backdrop-filter:blur(6px)}
   .dial::before{content:'';position:absolute;inset:38px;border-radius:50%;
@@ -147,7 +166,7 @@
   .stoprow{margin-top:18px}
   .stoprow button{width:100%;padding:10px 26px}
   .status{font-size:13px;margin-top:12px;min-height:17px;color:#5aa877}
-  .version{text-align:center;font-size:12px;color:var(--muted);padding:16px 0 4px}
+  .version{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--muted);padding:16px 0 4px}
 
   @media (max-width:520px){
     .card{padding-left:14px;padding-right:14px}
@@ -172,8 +191,8 @@
             <div class="hijri" id="hijri">…</div>
             <div class="masehi" id="masehi">…</div>
           </div>
-          <div class="cityline" id="cityline"></div>
           <div class="big" id="clock">--:--<span class="sec">:--</span></div>
+          <div class="cityline" id="cityline"></div>
         </div>
       </div>
       <div class="times" id="times"></div>
@@ -220,6 +239,13 @@
             <option value="auto">Ikut background</option>
             <option value="nabawi">Nabawi</option>
             <option value="makkah">Makkah</option>
+            <option value="red">Merah</option>
+            <option value="green">Hijau</option>
+            <option value="blue">Biru</option>
+            <option value="black">Hitam</option>
+            <option value="white">Putih</option>
+            <option value="gray">Abu-abu</option>
+            <option value="brown">Cokelat</option>
           </select>
         </div>
       </div>
@@ -241,6 +267,14 @@
             <button id="testSubuh">▶ Test</button>
             <button id="pickSubuh">Tambah file…</button>
             <button class="danger" id="delSubuh">Hapus</button>
+          </div>
+        </div>
+        <div class="sound-group">
+          <div class="sound-title">Rekam</div>
+          <select class="sound" id="soundRecord" title="Suara rekaman"></select>
+          <div class="sound-actions">
+            <button id="recordAzan">Rekam Azan</button>
+            <button id="testRecord">▶ Test</button>
           </div>
         </div>
         <div class="stoprow">
@@ -450,6 +484,7 @@ const KAABA = { lat: 21.4225, lng: 39.8262 };
 let qiblaBearing = null;
 let qiblaListening = false;
 let qiblaGotSensor = false;
+let qiblaHeading = null; // heading terhaluskan: 0-360 searah jarum jam dari utara
 
 function qiblaDeg(lat, lng) {
   const rad = Math.PI / 180;
@@ -460,11 +495,23 @@ function qiblaDeg(lat, lng) {
 }
 
 function onOrient(e) {
-  const heading = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading
-    : typeof e.alpha === 'number' ? e.alpha : null;
+  // webkitCompassHeading (iOS) sudah true heading searah jarum jam dari utara.
+  // alpha Android berlawanan arah: 0 di utara, mengecil searah jarum jam, jadi dibalik.
+  let heading = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading
+    : typeof e.alpha === 'number' ? (360 - e.alpha) % 360 : null;
   if (heading === null || Number.isNaN(heading)) return;
+  // Sensor mengacu ke tepi atas fisik HP; panah maju di tepi atas layar.
+  // Samakan keduanya lewat sudut rotasi layar (0 portrait, 90/270 landscape).
+  const angle = window.screen?.orientation?.angle || 0;
+  heading = (heading + angle) % 360;
+  // Haluskan dengan rataan sirkular agar dial tidak melompat-lompat.
+  if (qiblaHeading === null) qiblaHeading = heading;
+  else {
+    const delta = ((heading - qiblaHeading + 540) % 360) - 180;
+    qiblaHeading = (qiblaHeading + delta * 0.3 + 360) % 360;
+  }
   qiblaGotSensor = true;
-  $('dial').style.transform = `rotate(${-heading}deg)`;
+  $('dial').style.transform = `rotate(${-qiblaHeading}deg)`;
   $('qiblaNote').textContent = '';
 }
 
@@ -481,6 +528,7 @@ function startQibla() {
     window.addEventListener('deviceorientation', onOrient);
     qiblaListening = true;
     qiblaGotSensor = false;
+    qiblaHeading = null;
     setTimeout(() => {
       if (qiblaListening && !qiblaGotSensor) {
         $('qiblaNote').textContent = 'Sensor kompas tidak tersedia — dial menunjukkan arah dari utara.';
@@ -596,7 +644,7 @@ if (invoke) {
   invoke('get_config').then(cfg => {
     if (!cfg) return;
     if (cfg.theme) { themeMode = cfg.theme; $('theme').value = cfg.theme; applyTheme(themeMode); }
-    if (cfg.palette) { paletteMode = cfg.palette === 'madinah' ? 'nabawi' : cfg.palette === 'aqsha' ? 'auto' : cfg.palette; $('palette').value = paletteMode; applyPalette(SLIDES[slideIdx]); }
+    if (cfg.palette) { paletteMode = cfg.palette === 'madinah' ? 'nabawi' : cfg.palette === 'aqsha' ? 'auto' : cfg.palette; if (![...$('palette').options].some(o => o.value === paletteMode)) paletteMode = 'auto'; $('palette').value = paletteMode; applyPalette(SLIDES[slideIdx]); }
   }).catch(() => {});
 
   loadSounds();
@@ -609,6 +657,95 @@ if (invoke) {
   loadToday().then(() => setInterval(tick, 1000))
     .catch(e => status('gagal jadwal: ' + e));
 }
+
+// === Rekam Azan (MediaRecorder) ===
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+
+async function startRecordAzan(durasiMs = 30000, isSubuh = false) {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+
+    mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+      const base64 = await blobToBase64(blob);
+
+      const now = Date.now();
+      const name = `azan_rekaman_${now}.webm`;
+
+      const result = await invoke('save_sound', {
+        name: name,
+        data_base64: base64,
+        subuh: isSubuh
+      });
+
+      if (result.ok) {
+        status('Sukses: ' + name);
+        loadSounds();
+        // Otomatis pilih file yang baru disimpan di dropdown
+        const sel = isSubuh ? $('soundSubuh') : $('sound');
+        const options = sel.options;
+        for (let i = 0; i < options.length; i++) {
+          if (options[i].value === name) {
+            options[i].selected = true;
+            break;
+          }
+        }
+      } else {
+        status('Gagal: ' + result);
+      }
+    };
+
+    mediaRecorder.start(durasiMs);
+    isRecording = true;
+    $('#recordAzan').textContent = "Mengakhiri...";
+    status("Merekam...");
+
+    // Auto-stop setelah durasi
+    setTimeout(() => { if (isRecording) { mediaRecorder.stop(); isRecording = false; } }, durasiMs);
+  } catch (e) {
+    status('Gagal merekam: ' + (e.permitted ? 'gagal' : 'izin mikrofon ditolak'));
+    status('Izin mikrofon dibutuhkan');
+  }
+}
+
+function stopRecordAzan() {
+  if (mediaRecorder && isRecording) {
+    mediaRecorder.stop();
+    isRecording = false;
+    status("");
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(',')[1] || '');
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// === Event Binding ===
+$('recordAzan').onclick = () => {
+  if (isRecording) {
+    stopRecordAzan();
+  } else {
+    // 30 detik default, bisa dipilih durasi di UI nanti
+    startRecordAzan(30000, false); // false = bukan subuh, true = subuh
+  }
+};
+
+// Toggle durasi cepat (opsional)
+// Tambahkan elemen UI durasi jika dibutuhkan later
 
 // Label muadzin dari master data SQLite via list_sounds; diisi loadSounds().
 let soundLabels = {};
@@ -633,6 +770,11 @@ async function loadSounds() {
   };
   $('sound').innerHTML = opts(active, 'umum.mp3', byKind('subuh'));
   $('soundSubuh').innerHTML = opts(activeSubuh, 'subuh.mp3', byKind('umum'));
+  // Daftar semua file rekaman di dropdown "Rekam"
+  const recList = sounds.map(s => s.name);
+  const recSel = $('soundRecord');
+  recSel.innerHTML = `<option value="">Default</option>` + recList.map(n =>
+    `<option value="${n}">${soundLabel(n)}</option>`).join('');
 }
 </script>
 </body>
