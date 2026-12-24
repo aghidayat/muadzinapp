@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.1.2"
+version = "0.1.6"
 description = "Azan scheduler desktop app"
 edition = "2024"
 

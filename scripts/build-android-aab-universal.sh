@@ -11,8 +11,8 @@
 # src-tauri/Cargo.toml (package.version), gen/android/app/tauri.properties.
 # Bump dilakukan SEBELUM build; bila build gagal, nomor sudah terpakai — tidak apa,
 # Play Store hanya menolak versionCode duplikat, bukan yang lompat.
-# Hasil: Azan-android-universal.aab di root project (proguard.map dibuang, signed),
-# plus release-notes/v<VERSI>.md/.txt dari commit sejak tag terakhir.
+# Hasil: Azan-android-universal-v<VERSI>.aab di build/android/ (proguard.map dibuang, signed),
+# berdampingan dengan salinan release-notes/v<VERSI>.md/.txt.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -119,7 +119,8 @@ test -f "$UNSIGNED_AAB"
 # Buang proguard.map (±1 MB) dari bundle sebelum signing; tidak diperlukan Play.
 zip -q -d "$UNSIGNED_AAB" 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 2>/dev/null || true
 
-AAB_OUT="${AAB_OUT:-$PWD/Azan-android-universal.aab}"
+AAB_OUT="${AAB_OUT:-$PWD/build/android/Azan-android-universal-v$NEW_VERSION.aab}"
+mkdir -p "$(dirname "$AAB_OUT")"
 rm -f "$AAB_OUT"
 BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
 if "$BUILD_TOOLS/apksigner" sign \
@@ -133,7 +134,12 @@ else
   jarsigner -verify "$AAB_OUT" >/dev/null
 fi
 
+cp "release-notes/v$NEW_VERSION.md" "release-notes/v$NEW_VERSION.txt" build/android/
+
 echo
 echo "AAB universal v$NEW_VERSION (versionCode $NEW_CODE) siap upload/testing Play Store:"
 echo "$AAB_OUT"
 ls -lh "$AAB_OUT"
+echo
+echo "Release notes (salinan di build/android/):"
+ls -lh "build/android/v$NEW_VERSION.md" "build/android/v$NEW_VERSION.txt"

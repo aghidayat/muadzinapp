@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Muadzin App",
-  "version": "0.1.2",
+  "version": "0.1.6",
   "identifier": "com.muadzinapp",
   "build": {
     "frontendDist": "../ui",
@@ -41,7 +41,7 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug",
-      "versionCode": 1003
+      "versionCode": 1007
     }
   }
 }

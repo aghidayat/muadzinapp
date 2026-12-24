@@ -1,8 +1,8 @@
 # Azan for Android (Tauri)
 
-APK release (arm64): `Azan-android-arm64.apk` — package `com.muadzinapp`, ~9,7 MiB.
-AAB release (arm64): `Azan-android-arm64.aab` — ~6,2 MiB, untuk upload/testing Play Store.
-Install: kirim file ke HP lalu tap, atau `adb install Azan-android-arm64.apk`.
+APK release (arm64): `build/android/Azan-android-arm64-v<VERSI>.apk` — package `com.muadzinapp`, ~9,7 MiB.
+AAB release (arm64): `build/android/Azan-android-arm64-v<VERSI>.aab` — ~6,2 MiB, untuk upload/testing Play Store.
+Install: kirim file ke HP lalu tap, atau `adb install build/android/Azan-android-arm64-v<VERSI>.apk`.
 Setelah install, **buka aplikasi sekali**: izinkan notifikasi bila
 diminta, dan service standby "Azan aktif" akan tampil di notification shade.
 
@@ -85,7 +85,7 @@ AAB universal semua ABI + auto-bump versi untuk rilis Play Store:
 Script menaikkan `versionCode` tiap jalan dan `version` sesuai argumen secara
 serentak di `tauri.conf.json` (+ `bundle.android.versionCode`), `Cargo.toml`,
 dan `tauri.properties`, lalu build `--aab` semua target, buang `proguard.map`,
-dan sign. Hasil: `Azan-android-universal.aab` di root project. Bump terjadi
+dan sign. Hasil: `build/android/Azan-android-universal-v<VERSI>.aab`, berdampingan dengan salinan release notes. Bump terjadi
 sebelum build — nomor yang terpakai karena build gagal aman (lompat boleh,
 duplikat tidak).
 
@@ -99,11 +99,21 @@ Conventional Commits. Format commit diatur skill `commit`
 belum di-commit dicantumkan sebagai fallback. Beri `git tag v<VERSI>` setelah
 rilis agar generate berikutnya mulai dari titik itu.
 
+Troubleshooting “perangkat tidak kompatibel dengan versi ini” di halaman
+Play Store: template Tauri memasang
+`<uses-feature android:name="android.software.leanback" android:required="true"/>`
+di `AndroidManifest.xml`, sehingga Play menyaring keluar semua HP non-TV
+(emulator biasanya punya fitur leanback, jadi install lokal lolos). Sudah
+dihapus total dari manifest (elemen `uses-feature`, kategori
+`LEANBACK_LAUNCHER`, atribut `android:banner`) — bila `tauri android init`
+me-regenerasi manifest, hapus kembali ketiganya.
+
 Script `scripts/build-android.sh` mengatur semua env (JDK 17 dipaksa —
 `JAVA_HOME` shell bisa terisi Java 11 dari jenv), lalu menjalankan
 `tauri android build --target aarch64 --apk --aab --ci`, zipalign + sign APK,
-buang `proguard.map` dari AAB, dan sign AAB. Hasil di root project:
-`Azan-android-arm64.apk` (~9,7 MiB) dan `Azan-android-arm64.aab` (~6,2 MiB).
+buang `proguard.map` dari AAB, dan sign AAB. Hasil di `build/android/`:
+`Azan-android-arm64-v<VERSI>.apk` (~9,7 MiB) dan `Azan-android-arm64-v<VERSI>.aab` (~6,2 MiB),
+berdampingan dengan salinan release notes `v<VERSI>.md/.txt`.
 
 Ukuran kecil didapat dari: profil release Cargo (`strip`, LTO fat,
 `opt-level = "s"`, panic abort), hanya 2 suara default lean mono 48 kbps

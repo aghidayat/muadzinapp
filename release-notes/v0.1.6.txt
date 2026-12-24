@@ -1,0 +1,2 @@
+- tampilkan countdown azan berikutnya dan kompas kiblat
+- hapus deklarasi leanback dari manifest

@@ -162,7 +162,8 @@ masjid, kalender hijriyah, muadzin, mushaf waktu sholat.
 
 ## 6. Kebijakan privasi (PRASYARAT — Play menolak tanpa ini)
 
-Buat halaman statis (GitHub Pages / Notion publik) berisi kira-kira:
+Halaman statisnya sudah ada di `web/privacy-policy.html` (landing page di `web/index.html`).
+Publish folder `web/` (GitHub Pages / Notion publik), isinya kira-kira:
 ```
 Muadzin App tidak mengumpulkan, menyimpan, atau membagikan data pribadi apa
 pun. Jadwal salat dihitung sepenuhnya di perangkat; aplikasi tidak mengirim

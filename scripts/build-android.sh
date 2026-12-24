@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build APK + AAB arm64-v8a saja, di-zipalign, ditandatangani.
 # Binary di-strip via profil release Cargo.toml agar ukuran <10 MB.
-# Hasil: Azan-android-arm64.apk + Azan-android-arm64.aab di root project,
-# plus release-notes/v<VERSI>.md/.txt dari commit sejak tag terakhir.
+# Hasil: Azan-android-arm64-v<VERSI>.apk + .aab di build/android/,
+# berdampingan dengan salinan release-notes/v<VERSI>.md/.txt.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,7 +26,9 @@ case ":$PATH:" in *":$HOME/.cargo/bin:"*) ;; *) export PATH="$HOME/.cargo/bin:$P
 
 KS_PASS="${AZAN_KEYSTORE_PASS:-azan1234}"
 KEY_PASS="${AZAN_KEY_PASS:-azan1234}"
-OUT="${OUT:-$PWD/Azan-android-arm64.apk}"
+VERSION=$(python3 -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")
+OUT="${OUT:-$PWD/build/android/Azan-android-arm64-v$VERSION.apk}"
+mkdir -p "$(dirname "$OUT")"
 UNSIGNED="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk"
 
 rustup target add aarch64-linux-android
@@ -49,7 +51,8 @@ UNSIGNED_AAB="src-tauri/gen/android/app/build/outputs/bundle/universalRelease/ap
 test -f "$UNSIGNED_AAB"
 # Buang proguard.map (±1 MB) dari bundle sebelum signing; tidak diperlukan Play.
 zip -q -d "$UNSIGNED_AAB" 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 2>/dev/null || true
-AAB_OUT="${AAB_OUT:-$PWD/Azan-android-arm64.aab}"
+AAB_OUT="${AAB_OUT:-$PWD/build/android/Azan-android-arm64-v$VERSION.aab}"
+mkdir -p "$(dirname "$AAB_OUT")"
 if "$BUILD_TOOLS/apksigner" sign \
   --ks azan-release.keystore --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
   --out "$AAB_OUT" "$UNSIGNED_AAB" 2>/dev/null; then
@@ -63,6 +66,7 @@ fi
 
 # Release notes dari commit sejak tag terakhir (skill `commit`).
 sh scripts/generate-release-notes.sh
+cp "release-notes/v$VERSION.md" "release-notes/v$VERSION.txt" build/android/
 
 echo
 echo "APK arm64 siap install:"
@@ -72,3 +76,6 @@ echo
 echo "AAB arm64 siap upload/testing Play Store:"
 echo "$AAB_OUT"
 ls -lh "$AAB_OUT"
+echo
+echo "Release notes (salinan di build/android/):"
+ls -lh "build/android/v$VERSION.md" "build/android/v$VERSION.txt"

@@ -1,168 +1,85 @@
-[1795676476] azan: jadwal hari ini dimuat ulang
-[1795676476] azan terlewat: Subuh (telat 602 menit)
-[1795676476] azan terlewat: Zuhur (telat 143 menit)
-[1795676477] get_schedule: 2026-11-26 @ Bandung
-[1795680122] azan tick: Asar lewat 902 vs 902, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795680222] test_sound: dipanggil
-[1795680222] test_sound: path=/Users/aghan/Downloads/sites/azan/umum.mp3 exists=true
-[1795680222] test_sound: afplay spawned pid=82232
-[1795690330] azan tick: Maghrib lewat 1072 vs 1072, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795695320] azan tick: Isya lewat 1155 vs 1147, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795713361] azan: jadwal hari ini dimuat ulang
-[1795728059] azan tick: Subuh lewat 260 vs 239, path=/Users/aghan/Downloads/sites/azan/subuh.mp3
-[1795754928] azan tick: Zuhur lewat 708 vs 699, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795766530] azan tick: Asar lewat 902 vs 902, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795766540] get_schedule: 2026-11-27 @ Bandung
-[1795778305] azan tick: Maghrib lewat 1098 vs 1072, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795782084] azan tick: Isya lewat 1161 vs 1147, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795799663] azan: jadwal hari ini dimuat ulang
-[1795814349] azan tick: Subuh lewat 259 vs 239, path=/Users/aghan/Downloads/sites/azan/subuh.mp3
-[1795841324] azan tick: Zuhur lewat 708 vs 699, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795853339] azan tick: Asar lewat 908 vs 903, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795863131] azan tick: Maghrib lewat 1072 vs 1072, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795867694] azan tick: Isya lewat 1148 vs 1148, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1795886814] azan: jadwal hari ini dimuat ulang
-[1795900658] azan tick: Subuh lewat 257 vs 239, path=/Users/aghan/Downloads/sites/azan/subuh.mp3
-[1796349029] azan: jadwal hari ini dimuat ulang
-[1796349029] azan terlewat: Subuh (telat 290 menit)
-[1796349030] get_schedule: 2026-12-04 @ Bandung
-[1796354184] azan: jadwal hari ini dimuat ulang
-[1796354184] azan terlewat: Subuh (telat 376 menit)
-[1796354185] get_schedule: 2026-12-04 @ Bandung
-[1796793515] azan: jadwal hari ini dimuat ulang
-[1796793515] azan terlewat: Subuh (telat 496 menit)
-[1796793515] azan tick: Zuhur lewat 738 vs 703, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1796793516] get_schedule: 2026-12-09 @ Bandung
-[1796855585] azan: jadwal hari ini dimuat ulang
-[1796855585] azan terlewat: Subuh (telat 91 menit)
-[1796855586] get_schedule: 2026-12-10 @ Bandung
-[1796976380] azan: jadwal hari ini dimuat ulang
-[1796976380] azan terlewat: Subuh (telat 664 menit)
-[1796976380] azan terlewat: Zuhur (telat 202 menit)
-[1796976381] get_schedule: 2026-12-11 @ Bandung
-[1796976605] azan tick: Asar lewat 910 vs 910, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1796976645] azan: jadwal hari ini dimuat ulang
-[1796976645] azan terlewat: Subuh (telat 668 menit)
-[1796976645] azan terlewat: Zuhur (telat 206 menit)
-[1796976645] azan tick: Asar lewat 910 vs 910, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1796976646] get_schedule: 2026-12-11 @ Bandung
-[1796986747] azan tick: Maghrib lewat 1079 vs 1079, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1796991633] azan tick: Isya lewat 1160 vs 1155, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797008703] get_schedule: 2026-12-12 @ Bandung
-[1797010695] azan: jadwal hari ini dimuat ulang
-[1797023411] azan tick: Subuh lewat 250 vs 243, path=/Users/aghan/Downloads/sites/azan/subuh.mp3
-[1797050704] azan tick: Zuhur lewat 705 vs 705, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797063061] azan tick: Asar lewat 911 vs 911, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797073142] azan tick: Maghrib lewat 1079 vs 1079, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797078405] azan tick: Isya lewat 1166 vs 1156, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797096350] azan: jadwal hari ini dimuat ulang
-[1797110365] azan tick: Subuh lewat 259 vs 243, path=/Users/aghan/Downloads/sites/azan/subuh.mp3
-[1797111997] get_schedule: 2026-12-13 @ Bandung
-[1797137112] azan tick: Zuhur lewat 705 vs 705, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797150353] azan tick: Asar lewat 925 vs 911, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797159615] azan tick: Maghrib lewat 1080 vs 1080, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797165132] azan tick: Isya lewat 1172 vs 1156, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797182006] azan: jadwal hari ini dimuat ulang
-[1797197493] azan tick: Subuh lewat 271 vs 243, path=/Users/aghan/Downloads/sites/azan/subuh.mp3
-[1797198005] get_schedule: 2026-12-14 @ Bandung
-[1797223568] azan tick: Zuhur lewat 706 vs 706, path=/Users/aghan/Downloads/sites/azan/umum.mp3
-[1797234624] pick_sound: Adzan Palestina Azzam Dweik.mp3 (/Users/aghan/Downloads/Adzan Palestina Azzam Dweik.mp3)
-[1797234628] test_sound: dipanggil
-[1797234628] test_sound: path=/Users/aghan/Downloads/sites/azan/sounds/Adzan Palestina Azzam Dweik.mp3 exists=true
-[1797234628] test_sound: afplay spawned pid=18920
-[1797234685] test_sound: dipanggil
-[1797234685] test_sound: path=/Users/aghan/Downloads/sites/azan/umum.mp3 exists=true
-[1797234685] test_sound: afplay spawned pid=19002
-[1797234879] pick_sound: masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3 (/Users/aghan/Downloads/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3)
-[1797234885] test_sound: dipanggil
-[1797234885] test_sound: path=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3 exists=true
-[1797234885] test_sound: afplay spawned pid=22347
-[1797235920] azan tick: Asar lewat 912 vs 912, path=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797236054] azan: jadwal hari ini dimuat ulang
-[1797236054] azan terlewat: Subuh (telat 671 menit)
-[1797236054] azan terlewat: Zuhur (telat 208 menit)
-[1797236054] azan tick: Asar lewat 914 vs 912, target=/tmp/azan-smoke/umum.mp3
-[1797236054] azan: file suara tidak ada /tmp/azan-smoke/umum.mp3
-[1797236054] azan: gagal memutar /tmp/azan-smoke/umum.mp3
-[1797236055] get_schedule: 2026-12-14 @ Bandung
-[1797236201] azan: jadwal hari ini dimuat ulang
-[1797236201] azan terlewat: Subuh (telat 673 menit)
-[1797236201] azan terlewat: Zuhur (telat 210 menit)
-[1797236201] azan tick: Asar lewat 916 vs 912, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797236201] azan: afplay spawned pid=25989
-[1797236202] get_schedule: 2026-12-14 @ Bandung
-[1797236213] pick_sound(sound_subuh.txt): daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3 (/Users/aghan/Downloads/daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3)
-[1797247473] azan tick: Maghrib lewat 1104 vs 1080, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797247473] azan: afplay spawned pid=38879
-[1797250886] azan tick: Isya lewat 1161 vs 1157, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797250886] azan: afplay spawned pid=38934
-[1797267778] azan: jadwal hari ini dimuat ulang
-[1797282996] azan tick: Subuh lewat 256 vs 244, target=/Users/aghan/Downloads/sites/azan/sounds/daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3
-[1797282996] azan: afplay spawned pid=39667
-[1797309972] azan tick: Zuhur lewat 706 vs 706, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797309972] azan: afplay spawned pid=82888
-[1797316983] get_schedule: 2026-12-15 @ Bandung
-[1797322328] azan tick: Asar lewat 912 vs 912, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797322328] azan: afplay spawned pid=13744
-[1797332462] azan tick: Maghrib lewat 1081 vs 1081, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797332462] azan: afplay spawned pid=95692
-[1797337277] azan tick: Isya lewat 1161 vs 1157, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797337277] azan: afplay spawned pid=97137
-[1797356901] azan: jadwal hari ini dimuat ulang
-[1797370085] azan tick: Subuh lewat 268 vs 244, target=/Users/aghan/Downloads/sites/azan/sounds/daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3
-[1797370085] azan: afplay spawned pid=97574
-[1797377593] azan: jadwal hari ini dimuat ulang
-[1797377593] azan terlewat: Subuh (telat 149 menit)
-[1797377593] get_schedule: 2026-12-16 @ Bandung
-[1797377603] azan: jadwal hari ini dimuat ulang
-[1797377603] azan terlewat: Subuh (telat 149 menit)
-[1797377603] get_schedule: 2026-12-16 @ Bandung
-[1797393924] azan: jadwal hari ini dimuat ulang
-[1797393924] azan terlewat: Subuh (telat 421 menit)
-[1797393925] get_schedule: 2026-12-16 @ Bandung
-[1797396368] azan tick: Zuhur lewat 706 vs 706, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797396368] azan: afplay spawned pid=16167
-[1797408792] azan tick: Asar lewat 913 vs 913, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797408792] azan: afplay spawned pid=37679
-[1797418870] azan tick: Maghrib lewat 1081 vs 1081, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797418870] azan: afplay spawned pid=59168
-[1797423492] azan tick: Isya lewat 1158 vs 1158, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797423492] azan: afplay spawned pid=64371
-[1797441735] azan: jadwal hari ini dimuat ulang
-[1797456237] azan tick: Subuh lewat 263 vs 245, target=/Users/aghan/Downloads/sites/azan/sounds/daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3
-[1797456237] azan: afplay spawned pid=66651
-[1797472013] get_schedule: 2026-12-17 @ Bandung
-[1797473054] azan: jadwal hari ini dimuat ulang
-[1797473054] azan terlewat: Subuh (telat 299 menit)
-[1797473055] get_schedule: 2026-12-17 @ Bandung
-[1797473739] azan: jadwal hari ini dimuat ulang
-[1797473739] azan terlewat: Subuh (telat 310 menit)
-[1797473739] get_schedule: 2026-12-17 @ Bandung
-[1797482823] azan tick: Zuhur lewat 707 vs 707, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797482823] azan: afplay spawned pid=1263
-[1797493674] azan: jadwal hari ini dimuat ulang
-[1797493674] azan terlewat: Subuh (telat 642 menit)
-[1797493674] azan terlewat: Zuhur (telat 180 menit)
-[1797493675] get_schedule: 2026-12-17 @ Bandung
-[1797495183] azan tick: Asar lewat 913 vs 913, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797495183] azan: afplay spawned pid=23891
-[1797505503] azan tick: Maghrib lewat 1085 vs 1082, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797505503] azan: afplay spawned pid=44166
-[1797510006] azan tick: Isya lewat 1160 vs 1158, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797510006] azan: afplay spawned pid=44338
-[1797528665] azan: jadwal hari ini dimuat ulang
-[1797541796] azan tick: Subuh lewat 249 vs 245, target=/Users/aghan/Downloads/sites/azan/sounds/daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3
-[1797541797] azan: afplay spawned pid=44914
-[1797548307] get_schedule: 2026-12-18 @ Bandung
-[1797569222] azan tick: Zuhur lewat 707 vs 707, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797569222] azan: afplay spawned pid=63460
-[1797581641] azan tick: Asar lewat 914 vs 914, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797581641] azan: afplay spawned pid=83008
-[1797593176] azan tick: Maghrib lewat 1106 vs 1082, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797593176] azan: afplay spawned pid=94167
-[1797597671] azan tick: Isya lewat 1181 vs 1159, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
-[1797597671] azan: afplay spawned pid=94281
-[1797613266] azan: jadwal hari ini dimuat ulang
-[1797628656] azan tick: Subuh lewat 257 vs 245, target=/Users/aghan/Downloads/sites/azan/sounds/daeng-syawal-adzan-kurdi-viral-suara-tinggi-versi-adzan-subuh-viral-di-tiktok-special-100k-128-ytshorts.savetube.me.mp3
-[1797628656] azan: afplay spawned pid=94866
-[1797648769] get_schedule: 2026-12-19 @ Bandung
+[1797742650] azan tick: Zuhur lewat 717 vs 708, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797742650] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797742650] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797754503] azan tick: Asar lewat 915 vs 915, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797754503] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797754503] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797759073] get_schedule: 2026-12-20 @ Bandung
+[1797766280] azan tick: Maghrib lewat 1111 vs 1083, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797766280] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797766280] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797770021] azan tick: Isya lewat 1173 vs 1160, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797770021] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797770021] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797787256] azan: jadwal hari ini dimuat ulang
+[1797802166] azan tick: Subuh lewat 269 vs 246, target=/Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797802166] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797802166] azan: gagal memutar /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797841279] azan: jadwal hari ini dimuat ulang
+[1797841279] azan terlewat: Subuh (telat 675 menit)
+[1797841279] azan terlewat: Zuhur (telat 212 menit)
+[1797841279] azan tick: Asar lewat 921 vs 915, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797841279] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797841279] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797841281] get_schedule: 2026-12-21 @ Bandung
+[1797846515] azan: jadwal hari ini dimuat ulang
+[1797846515] azan terlewat: Subuh (telat 762 menit)
+[1797846515] azan terlewat: Zuhur (telat 299 menit)
+[1797846515] azan terlewat: Asar (telat 93 menit)
+[1797846517] get_schedule: 2026-12-21 @ Bandung
+[1797851730] azan tick: Maghrib lewat 1095 vs 1084, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797851730] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797851730] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797856130] azan tick: Isya lewat 1168 vs 1160, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797856130] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797856130] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797873054] azan: jadwal hari ini dimuat ulang
+[1797887503] azan tick: Subuh lewat 251 vs 247, target=/Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797887503] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797887503] azan: gagal memutar /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797913617] get_schedule: 2026-12-22 @ Bandung
+[1797914953] azan tick: Zuhur lewat 709 vs 709, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797914953] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797914953] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797915291] test_sound: dipanggil
+[1797915291] test_sound: target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797915291] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797927368] azan tick: Asar lewat 916 vs 916, target=/Users/aghan/Downloads/sites/azan/umum.mp3
+[1797927368] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797927368] azan: gagal memutar /Users/aghan/Downloads/sites/azan/umum.mp3
+[1797934932] pick_sound(sound.txt): masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3 (/Volumes/PortableSSD/2026/downloads/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3)
+[1797934940] test_sound: dipanggil
+[1797934940] test_sound: target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1797934940] azan: afplay spawned pid=58592
+[1797937440] azan tick: Maghrib lewat 1084 vs 1084, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1797937440] azan: afplay spawned pid=67734
+[1797942237] azan tick: Isya lewat 1163 vs 1161, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1797942237] azan: afplay spawned pid=69320
+[1797959422] azan: jadwal hari ini dimuat ulang
+[1797974327] azan tick: Subuh lewat 258 vs 247, target=/Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797974327] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797974327] azan: gagal memutar /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1797980694] get_schedule: 2026-12-23 @ Bandung
+[1798001433] azan tick: Zuhur lewat 710 vs 710, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1798001433] azan: afplay spawned pid=37180
+[1798013644] azan: jadwal hari ini dimuat ulang
+[1798013644] azan terlewat: Subuh (telat 667 menit)
+[1798013644] azan terlewat: Zuhur (telat 204 menit)
+[1798013645] get_schedule: 2026-12-23 @ Bandung
+[1798013765] azan tick: Asar lewat 916 vs 916, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1798013765] azan: afplay spawned pid=66226
+[1798024071] azan tick: Maghrib lewat 1087 vs 1085, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1798024072] azan: afplay spawned pid=79723
+[1798030868] azan tick: Isya lewat 1201 vs 1161, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1798030868] azan: afplay spawned pid=1001
+[1798046354] azan: jadwal hari ini dimuat ulang
+[1798061297] azan tick: Subuh lewat 268 vs 248, target=/Users/aghan/Downloads/sites/azan/subuh.mp3
+[1798061297] azan: file suara tidak ada /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1798061297] azan: gagal memutar /Users/aghan/Downloads/sites/azan/subuh.mp3
+[1798067470] get_schedule: 2026-12-24 @ Bandung
+[1798085809] azan: jadwal hari ini dimuat ulang
+[1798085809] azan terlewat: Subuh (telat 428 menit)
+[1798087802] azan tick: Zuhur lewat 710 vs 710, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1798087802] azan: afplay spawned pid=66450
+[1798087804] azan tick: Zuhur lewat 710 vs 710, target=/Users/aghan/Downloads/sites/azan/sounds/masyaallah-adzan-sedih-oleh-muazin-palestina-128-ytshorts.savetube.me.mp3
+[1798087804] azan: afplay spawned pid=66486
